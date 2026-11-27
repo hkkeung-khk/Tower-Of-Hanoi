@@ -1017,29 +1017,42 @@
        ========================================================= -->
   <div id="main-game-shell" class="hidden relative z-10 w-full max-w-4xl flex-col gap-2.5 sm:gap-3.5 pb-6">
 
-    <!-- 頂部童話襯線主標題與右上快捷功能 -->
+    <!-- 頂部童話襯線主標題與快捷功能列 -->
     <header class="relative flex flex-col items-center justify-center pt-0.5 sm:pt-1">
-      <div class="w-full flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 mb-1.5 sm:mb-0 sm:absolute sm:right-0 sm:top-1 z-20">
-        <button id="btn-sound" type="button"
-          class="game-btn btn-ivory flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full text-xs sm:text-sm font-bold">
-          <span id="icon-sound" class="inline-flex items-center"></span>
-          <span id="label-sound">音效開</span>
-        </button>
-        <button id="btn-story" type="button"
-          class="game-btn btn-ivory flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full text-xs sm:text-sm font-bold">
-          <svg class="w-4 h-4 text-[#c29534]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-          </svg>
-          <span>重溫故事</span>
-        </button>
-        <button id="btn-rules" type="button"
+      <div class="w-full flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 mb-2 z-20">
+        <!-- 左側：返回最開始序幕頁面 -->
+        <button id="btn-home" type="button"
           class="game-btn btn-ivory flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full text-xs sm:text-sm font-bold">
           <svg class="w-4 h-4 text-[#2b7f96]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            <path d="M3 10.5L12 3l9 7.5"/>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/>
           </svg>
-          <span>遊戲規則</span>
+          <span>返回主頁</span>
         </button>
+
+        <!-- 右側：音效、故事與規則按鈕 -->
+        <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+          <button id="btn-sound" type="button"
+            class="game-btn btn-ivory flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full text-xs sm:text-sm font-bold">
+            <span id="icon-sound" class="inline-flex items-center"></span>
+            <span id="label-sound">音效開</span>
+          </button>
+          <button id="btn-story" type="button"
+            class="game-btn btn-ivory flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full text-xs sm:text-sm font-bold">
+            <svg class="w-4 h-4 text-[#c29534]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            <span>重溫故事</span>
+          </button>
+          <button id="btn-rules" type="button"
+            class="game-btn btn-ivory flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-full text-xs sm:text-sm font-bold">
+            <svg class="w-4 h-4 text-[#2b7f96]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span>遊戲規則</span>
+          </button>
+        </div>
       </div>
 
       <!-- 置中純白童話襯線徽標標題 -->
@@ -1419,6 +1432,10 @@
           挑戰下一層
         </button>
       </div>
+      <button id="btn-victory-home" type="button"
+        class="game-btn btn-ivory mt-2.5 w-full py-2 px-4 rounded-xl font-bold text-xs sm:text-sm">
+        返回主頁
+      </button>
     </div>
   </div>
 
@@ -2010,6 +2027,7 @@
         labelAuto: document.getElementById('label-auto'),
         autoBadge: document.getElementById('auto-badge'),
         speedBtns: Array.from(document.querySelectorAll('.speed-btn')),
+        btnHome: document.getElementById('btn-home'),
         btnSound: document.getElementById('btn-sound'),
         iconSound: document.getElementById('icon-sound'),
         labelSound: document.getElementById('label-sound'),
@@ -2033,6 +2051,7 @@
         summaryTime: document.getElementById('summary-time'),
         btnPlayAgain: document.getElementById('btn-play-again'),
         btnNextLevel: document.getElementById('btn-next-level'),
+        btnVictoryHome: document.getElementById('btn-victory-home'),
         toast: document.getElementById('toast-message'),
         toastText: document.getElementById('toast-text')
       };
@@ -2346,10 +2365,13 @@
         // 解鎖網頁音訊並播放輕柔豎琴開場和弦
         sound.playOpeningHarp();
 
+        dom.onboardingOverlay.classList.remove('main-shell-reveal');
         dom.onboardingOverlay.classList.add('onboarding-leaving');
         setTimeout(() => {
           dom.onboardingOverlay.classList.add('hidden');
-          dom.mainGameShell.classList.remove('hidden');
+          dom.onboardingOverlay.classList.remove('onboarding-leaving');
+          dom.mainGameShell.classList.remove('hidden', 'main-shell-reveal');
+          void dom.mainGameShell.offsetWidth;
           dom.mainGameShell.classList.add('flex', 'main-shell-reveal');
 
           // 顯示主舞台後立即重新計算精確座標與柱高
@@ -2357,6 +2379,26 @@
           requestAnimationFrame(() => layoutBoard(false));
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 320);
+      }
+
+      /** 返回最開始的河內塔故事主頁面，並妥善停止計時、演示與重置局面 */
+      function returnToHome() {
+        sound.playUndo();
+        closeModal(dom.rulesModal);
+        closeModal(dom.storyModal);
+        closeModal(dom.victoryModal);
+
+        // 重置目前層數的盤面，確保計時與自動演示皆乾淨停止
+        initGame(state.diskCount);
+        state.hasStartedGame = false;
+
+        dom.mainGameShell.classList.add('hidden');
+        dom.mainGameShell.classList.remove('flex', 'main-shell-reveal');
+
+        dom.onboardingOverlay.classList.remove('hidden', 'onboarding-leaving', 'main-shell-reveal');
+        void dom.onboardingOverlay.offsetWidth;
+        dom.onboardingOverlay.classList.add('main-shell-reveal');
+        showOnboardingStep(1);
       }
 
       /* =========================================================
@@ -3185,6 +3227,8 @@
         dom.btnUndo.addEventListener('click', handleUndo);
         dom.btnRestart.addEventListener('click', () => initGame(state.diskCount));
         dom.btnAuto.addEventListener('click', toggleAutoSolve);
+        dom.btnHome.addEventListener('click', returnToHome);
+        dom.btnVictoryHome.addEventListener('click', returnToHome);
 
         dom.speedBtns.forEach((btn) => {
           btn.addEventListener('click', () => {
