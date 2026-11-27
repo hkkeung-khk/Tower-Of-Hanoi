@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>河內塔｜雲端城堡的秘境試煉</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入思源宋體（優雅童話襯線標題）與思源黑體（清晰介面文字） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sky-deep: #185d75;
+      --sky-mid: #3c95ad;
+      --sky-pale: #bfe6ea;
+      --ivory-glass: rgba(255, 253, 246, 0.84);
+      --ivory-solid: #fffdf6;
+      --gold-border: #d8c796;
+      --gold-warm: #e0b85c;
+      --gold-deep: #b88c32;
+      --teal-primary: #2b7f96;
+      --teal-dark: #1d5d71;
+      --ink-dark: #1f404a;
+      --ink-muted: #52737c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Noto Sans TC', 'PingFang HK', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      color: var(--ink-dark);
+      background: linear-gradient(180deg, var(--sky-deep) 0%, var(--sky-mid) 44%, var(--sky-pale) 74%, #a2c65e 100%);
+    }
+
+    .font-fairy {
+      font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+    }
+
+    /* =========================================================
+     * 動態童話風景背景層（全螢幕多層次 SVG 與柔光動畫）
+     * ========================================================= */
+    .scenery-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .scenery-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 四角星芒閃爍動畫 */
+    .star-twinkle-1 { animation: starTwinkle 3.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .star-twinkle-2 { animation: starTwinkle 5.1s ease-in-out 1.1s infinite; transform-box: fill-box; transform-origin: center; }
+    .star-twinkle-3 { animation: starTwinkle 4.4s ease-in-out 2.2s infinite; transform-box: fill-box; transform-origin: center; }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.42; transform: scale(0.84); }
+      50% { opacity: 1; transform: scale(1.16); }
+    }
+
+    /* 龐大積雲緩慢浮動 */
+    .cloud-drift-slow {
+      animation: cloudDrift 22s ease-in-out infinite alternate;
+    }
+    .cloud-drift-mid {
+      animation: cloudDriftAlt 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes cloudDrift {
+      0% { transform: translate(0px, 0px); }
+      100% { transform: translate(-18px, -8px); }
+    }
+    @keyframes cloudDriftAlt {
+      0% { transform: translate(0px, 0px); }
+      100% { transform: translate(16px, -6px); }
+    }
+
+    /* 前景草葉與野花隨風輕搖 */
+    .grass-sway-a {
+      transform-origin: bottom center;
+      transform-box: fill-box;
+      animation: grassSway 4.8s ease-in-out infinite alternate;
+    }
+    .grass-sway-b {
+      transform-origin: bottom center;
+      transform-box: fill-box;
+      animation: grassSway 6.2s ease-in-out 0.9s infinite alternate-reverse;
+    }
+    .flower-sway {
+      transform-origin: bottom center;
+      transform-box: fill-box;
+      animation: flowerBob 5.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes grassSway {
+      0% { transform: rotate(-2.8deg); }
+      100% { transform: rotate(3.2deg); }
+    }
+    @keyframes flowerBob {
+      0% { transform: rotate(-3.5deg) translateY(0px); }
+      100% { transform: rotate(3.5deg) translateY(-3px); }
+    }
+
+    /* 前景柔焦野花景深層 */
+    .foreground-bokeh {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 110px;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* 環境微粒與星光特效畫布 */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* 慶祝花瓣與星光畫布（置於視窗上層） */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* =========================================================
+     * 頂部童話襯線標題樣式
+     * ========================================================= */
+    .fairy-title {
+      color: #ffffff;
+      text-shadow:
+        0 2px 14px rgba(17, 73, 94, 0.55),
+        0 0 28px rgba(255, 250, 224, 0.45);
+      letter-spacing: 0.2em;
+    }
+
+    .title-ornament-line {
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 253, 240, 0.92) 50%, transparent 100%);
+    }
+
+    /* =========================================================
+     * 奶油象牙白毛玻璃卡片與按鈕風格
+     * ========================================================= */
+    .fairy-glass-card {
+      background: var(--ivory-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--gold-border);
+      box-shadow:
+        0 14px 34px -14px rgba(18, 72, 91, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .stage-panel {
+      background: linear-gradient(180deg, rgba(255, 253, 246, 0.72) 0%, rgba(255, 253, 246, 0.86) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(216, 199, 150, 0.92);
+      box-shadow:
+        0 18px 40px -16px rgba(20, 74, 92, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .stat-pill {
+      background: rgba(255, 253, 246, 0.82);
+      border: 1px solid rgba(216, 199, 150, 0.78);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .game-btn {
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background-color 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
+      cursor: pointer;
+    }
+    .game-btn:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+    .game-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+    .game-btn:disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+    }
+
+    .btn-teal {
+      background: linear-gradient(180deg, #3290a9 0%, #247187 100%);
+      color: #fffdf6;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 6px 16px -6px rgba(24, 93, 117, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ecc974 0%, #d4a644 100%);
+      color: #3d2c0b;
+      border: 1px solid rgba(255, 247, 217, 0.75);
+      box-shadow: 0 6px 16px -6px rgba(184, 140, 50, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-ivory {
+      background: rgba(255, 253, 246, 0.92);
+      color: #214e5b;
+      border: 1px solid #d8c796;
+      box-shadow: 0 4px 12px -6px rgba(24, 93, 117, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .btn-ivory:hover:not(:disabled) {
+      background: #ffffff;
+    }
+
+    .btn-rose {
+      background: linear-gradient(180deg, #e77b8b 0%, #c95266 100%);
+      color: #fffdf6;
+      border: 1px solid rgba(255, 232, 236, 0.45);
+      box-shadow: 0 6px 16px -6px rgba(190, 68, 90, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* =========================================================
+     * 河內塔白玉尖塔柱與雕花象牙白石砌露台
+     * ========================================================= */
+    .peg-zone {
+      position: relative;
+      cursor: pointer;
+      border-radius: 20px 20px 0 0;
+      touch-action: none;
+      transition: background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .peg-zone:hover {
+      background: radial-gradient(ellipse at 50% 62%, rgba(224, 184, 92, 0.14) 0%, transparent 72%);
+    }
+
+    /* 選取或拖曳至合法目標柱時的柔和金色光暈 */
+    .peg-zone.valid-glow {
+      background: radial-gradient(ellipse at 50% 60%, rgba(242, 207, 102, 0.28) 0%, rgba(242, 207, 102, 0.04) 68%, transparent 80%);
+    }
+    .peg-zone.valid-glow .peg-finial {
+      filter: drop-shadow(0 0 10px rgba(242, 207, 102, 0.95)) drop-shadow(0 0 18px rgba(224, 184, 92, 0.7));
+      transform: translateX(-50%) scale(1.14);
+    }
+    .peg-zone.valid-glow .peg-pedestal-glow {
+      opacity: 1;
+      transform: translateX(-50%) scale(1.1);
+    }
+
+    .peg-zone.drag-hover-valid {
+      background: radial-gradient(ellipse at 50% 60%, rgba(242, 207, 102, 0.38) 0%, rgba(224, 184, 92, 0.09) 70%, transparent 85%);
+      box-shadow: inset 0 0 0 1.5px rgba(224, 184, 92, 0.65);
+    }
+
+    .peg-zone.drag-hover-invalid {
+      background: radial-gradient(ellipse at 50% 60%, rgba(232, 114, 130, 0.24) 0%, transparent 75%);
+      box-shadow: inset 0 0 0 1.5px rgba(217, 88, 108, 0.55);
+    }
+
+    .peg-zone.peg-error-flash {
+      animation: pegFlashRose 0.45s ease;
+    }
+
+    @keyframes pegFlashRose {
+      0% { background-color: rgba(232, 114, 130, 0.28); }
+      100% { background-color: transparent; }
+    }
+
+    /* 白玉尖塔柱身 */
+    .peg-rod {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 15px;
+      border-radius: 999px 999px 3px 3px;
+      background: linear-gradient(90deg, #dcebeb 0%, #ffffff 34%, #f4f8f7 62%, #bed8dc 100%);
+      border-left: 1px solid rgba(255, 255, 255, 0.92);
+      border-right: 1px solid rgba(154, 189, 195, 0.68);
+      box-shadow: 0 3px 8px rgba(24, 93, 117, 0.16);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @media (max-width: 640px) {
+      .peg-rod {
+        width: 12px;
+      }
+    }
+
+    /* 塔柱頂端淡金領環 */
+    .peg-collar {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 21px;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c9a350 0%, #f7e4a8 48%, #c9a350 100%);
+      box-shadow: 0 1px 2px rgba(122, 89, 25, 0.3);
+    }
+
+    /* 塔柱頂端菱形水晶星芒尖頂 */
+    .peg-finial {
+      position: absolute;
+      left: 50%;
+      top: -21px;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 26px;
+      pointer-events: none;
+      transition: transform 0.24s ease, filter 0.24s ease;
+      filter: drop-shadow(0 2px 4px rgba(24, 93, 117, 0.25));
+    }
+
+    /* 塔柱底座金色光暈環 */
+    .peg-pedestal-glow {
+      position: absolute;
+      left: 50%;
+      bottom: -3px;
+      transform: translateX(-50%) scale(0.9);
+      width: 78%;
+      max-width: 150px;
+      height: 14px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(242, 207, 102, 0.85) 0%, rgba(242, 207, 102, 0) 75%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 1;
+    }
+
+    /* 塔柱白石底座小座台 */
+    .peg-base-ring {
+      position: absolute;
+      left: 50%;
+      bottom: -1px;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 8px;
+      border-radius: 999px 999px 2px 2px;
+      background: linear-gradient(180deg, #fffdf8 0%, #e5dcc3 100%);
+      border: 1px solid #d8c796;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* 雕花象牙白石砌露台底座 */
+    .stone-terrace {
+      position: relative;
+      background: linear-gradient(180deg, #fffdf7 0%, #f3ebd6 52%, #e0d3b2 100%);
+      border-top: 2px solid #e7d5a3;
+      border-bottom: 2.5px solid #bfa66d;
+      border-left: 1.5px solid #d8c796;
+      border-right: 1.5px solid #d8c796;
+      border-radius: 14px;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.95),
+        0 8px 18px -6px rgba(24, 83, 94, 0.28);
+    }
+
+    /* 石砌露台細緻雕花中線 */
+    .stone-terrace::before {
+      content: '';
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 50%;
+      height: 1px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, transparent 0%, rgba(196, 163, 90, 0.45) 12%, rgba(196, 163, 90, 0.45) 88%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* 柱子下方緞帶銘牌 */
+    .ribbon-plaque {
+      position: relative;
+      background: linear-gradient(180deg, #fffdf7 0%, #f5edd9 100%);
+      border: 1px solid #d8c796;
+      color: #214e5b;
+      box-shadow: 0 3px 8px -3px rgba(24, 93, 117, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .ribbon-plaque-target {
+      background: linear-gradient(180deg, #fef8e6 0%, #f5e2ae 100%);
+      border-color: #d4ad55;
+      color: #6b4c10;
+    }
+
+    /* =========================================================
+     * 2D 賽璐璐童話魔法圓盤設計（1 至 8 層）
+     * ========================================================= */
+    .disk {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      z-index: 10;
+      will-change: left, bottom, transform;
+      border: 1.5px solid rgba(255, 253, 245, 0.72);
+      box-shadow:
+        inset 0 -4px 0 rgba(16, 48, 60, 0.22),
+        0 5px 12px -3px rgba(18, 65, 80, 0.28);
+      overflow: hidden;
+    }
+
+    /* 賽璐璐俐落頂部高光條 */
+    .disk::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 8%;
+      right: 8%;
+      height: 30%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.14) 100%);
+      pointer-events: none;
+    }
+
+    .disk.is-top {
+      cursor: grab;
+    }
+
+    .disk.is-top:hover {
+      filter: brightness(1.06);
+    }
+
+    /* 選取浮起柔和光暈 */
+    .disk.is-selected {
+      z-index: 32;
+      box-shadow:
+        0 0 0 2.5px #fffdf6,
+        0 0 0 5.5px rgba(235, 198, 102, 0.92),
+        0 0 22px rgba(242, 207, 102, 0.75),
+        0 14px 26px -6px rgba(24, 93, 117, 0.36),
+        inset 0 -4px 0 rgba(16, 48, 60, 0.18);
+      animation: floatMagic 1.65s ease-in-out infinite;
+    }
+
+    @keyframes floatMagic {
+      0%, 100% { transform: translateY(0px) scale(1.03); }
+      50% { transform: translateY(-5px) scale(1.03); }
+    }
+
+    /* 拖曳中狀態 */
+    .disk.is-dragging {
+      cursor: grabbing;
+      z-index: 50 !important;
+      transition: none !important;
+      animation: none !important;
+      transform: scale(1.06);
+      box-shadow:
+        0 0 0 2.5px #fffdf6,
+        0 0 0 5.5px rgba(235, 198, 102, 0.92),
+        0 20px 34px -8px rgba(18, 68, 86, 0.38);
+    }
+
+    /* 違規左右晃動 */
+    .disk.is-shaking {
+      animation: diskShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+    }
+
+    @keyframes diskShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-10px); }
+      36% { transform: translateX(10px); }
+      54% { transform: translateX(-7px); }
+      72% { transform: translateX(7px); }
+      88% { transform: translateX(-3px); }
+    }
+
+    /* 圓盤兩側細緻星點紋飾 */
+    .disk-ornament {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 253, 240, 0.85);
+      font-size: 9px;
+      line-height: 1;
+      pointer-events: none;
+      text-shadow: 0 1px 2px rgba(20, 62, 76, 0.25);
+    }
+    .disk-ornament-left { left: 10px; }
+    .disk-ornament-right { right: 10px; }
+
+    @media (max-width: 640px) {
+      .disk-ornament { font-size: 7px; }
+      .disk-ornament-left { left: 6px; }
+      .disk-ornament-right { right: 6px; }
+    }
+
+    /* 圓盤中央象牙白圓形數字徽章 */
+    .disk-badge {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      background: #fffdf5;
+      border: 1.5px solid rgba(216, 199, 150, 0.95);
+      color: #1f4854;
+      font-weight: 900;
+      font-size: 0.78rem;
+      line-height: 1;
+      box-shadow: 0 1px 3px rgba(17, 61, 74, 0.28);
+      pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      .disk-badge {
+        width: 18px;
+        height: 18px;
+        font-size: 0.7rem;
+      }
+    }
+
+    /* 童話插畫八層魔法色系（由小至大 1 至 8） */
+    .disk-color-1 { background: linear-gradient(180deg, #4dbbcf 0%, #2a8ea5 100%); } /* 湖水青 */
+    .disk-color-2 { background: linear-gradient(180deg, #74c7e8 0%, #4299c4 100%); } /* 晴空藍 */
+    .disk-color-3 { background: linear-gradient(180deg, #aad86c 0%, #74ad42 100%); } /* 嫩芽綠 */
+    .disk-color-4 { background: linear-gradient(180deg, #f5d675 0%, #d4a036 100%); } /* 日光金 */
+    .disk-color-5 { background: linear-gradient(180deg, #f7b08d 0%, #da7b56 100%); } /* 柔蜜桃 */
+    .disk-color-6 { background: linear-gradient(180deg, #ef95a6 0%, #c85c74 100%); } /* 薔薇粉 */
+    .disk-color-7 { background: linear-gradient(180deg, #b39ee0 0%, #7e68b8 100%); } /* 薄霧紫 */
+    .disk-color-8 { background: linear-gradient(180deg, #3c7e96 0%, #21576c 100%); } /* 深海青 */
+
+    /* =========================================================
+     * 提示浮條與童話書頁彈出視窗
+     * ========================================================= */
+    .toast-banner {
+      transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast-hidden {
+      opacity: 0;
+      transform: translate(-50%, -12px);
+      pointer-events: none;
+    }
+    .toast-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .modal-backdrop {
+      transition: opacity 0.24s ease;
+    }
+    .modal-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    .modal-closed {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .modal-closed .modal-panel {
+      transform: scale(0.92) translateY(14px);
+      opacity: 0;
+    }
+
+    /* 童話書頁彈窗質感 */
+    .storybook-modal {
+      background: linear-gradient(180deg, #fffdf7 0%, #faf3e1 100%);
+      border: 2px solid #d8c796;
+      box-shadow:
+        0 24px 56px -14px rgba(15, 58, 74, 0.45),
+        inset 0 0 0 4px rgba(255, 253, 246, 0.9),
+        inset 0 0 0 5px rgba(216, 199, 150, 0.48);
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-center px-2.5 py-3 sm:px-5 sm:py-4">
+
+  <!-- =========================================================
+       背景一：全螢幕多層次童話幻想動漫風景插畫（SVG）
+       ========================================================= -->
+  <div class="scenery-layer" aria-hidden="true">
+    <svg class="scenery-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- 天空漸層：深青藍 -> 晴空青 -> 地平線柔淺天青 -->
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#185d75"/>
+          <stop offset="30%" stop-color="#287a94"/>
+          <stop offset="56%" stop-color="#3c95ad"/>
+          <stop offset="76%" stop-color="#9ad6df"/>
+          <stop offset="86%" stop-color="#bfe6ea"/>
+          <stop offset="100%" stop-color="#d7f0eb"/>
+        </linearGradient>
+
+        <!-- 右側高聳積雲暖象牙白與青灰陰影 -->
+        <linearGradient id="cloudMainGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="48%" stop-color="#f9faf4"/>
+          <stop offset="84%" stop-color="#dbe9ec"/>
+          <stop offset="100%" stop-color="#b7d3dc"/>
+        </linearGradient>
+        <linearGradient id="cloudShadowGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d8e7eb"/>
+          <stop offset="100%" stop-color="#b7d3dc"/>
+        </linearGradient>
+
+        <!-- 遠景童話城堡霧氣剪影漸層 -->
+        <linearGradient id="castleMistGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8cc8d4" stop-opacity="0.88"/>
+          <stop offset="55%" stop-color="#a8dce2" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#dcf2ee" stop-opacity="0.22"/>
+        </linearGradient>
+        <linearGradient id="castleHighlightGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#e3f6f7" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#89c5d1" stop-opacity="0.65"/>
+        </linearGradient>
+
+        <!-- 遠處霧氣山丘 -->
+        <linearGradient id="farHillGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#cbe8d4"/>
+          <stop offset="100%" stop-color="#e5f0be"/>
+        </linearGradient>
+
+        <!-- 陽光草原（金黃嫩綠） -->
+        <linearGradient id="meadowBackGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e4ea98"/>
+          <stop offset="55%" stop-color="#d9e175"/>
+          <stop offset="100%" stop-color="#b8d166"/>
+        </linearGradient>
+
+        <!-- 中景深青綠樹影山坡 -->
+        <linearGradient id="forestRidgeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#356b67"/>
+          <stop offset="55%" stop-color="#2c5a58"/>
+          <stop offset="100%" stop-color="#1e4444"/>
+        </linearGradient>
+
+        <!-- 前景陽光大草原 -->
+        <linearGradient id="meadowFrontGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a2c65e"/>
+          <stop offset="38%" stop-color="#cad966"/>
+          <stop offset="78%" stop-color="#d9e175"/>
+          <stop offset="100%" stop-color="#c3cc54"/>
+        </linearGradient>
+
+        <!-- 城堡底部霧氣柔光 -->
+        <radialGradient id="mistGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f4fbf9" stop-opacity="0.85"/>
+          <stop offset="60%" stop-color="#d8f0ee" stop-opacity="0.38"/>
+          <stop offset="100%" stop-color="#d8f0ee" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- 遠景柔焦濾鏡 -->
+        <filter id="softBlur" x="-15%" y="-15%" width="130%" height="130%">
+          <feGaussianBlur stdDeviation="2.5"/>
+        </filter>
+      </defs>
+
+      <!-- 1. 晴空漸層背景 -->
+      <rect width="1440" height="900" fill="url(#skyGrad)"/>
+
+      <!-- 2. 天空散落細緻白色四角星芒（✦）與微光點 -->
+      <g fill="#ffffff">
+        <!-- 四角星芒 -->
+        <path class="star-twinkle-1" d="M210 78 L213 88 L223 91 L213 94 L210 104 L207 94 L197 91 L207 88 Z"/>
+        <path class="star-twinkle-2" d="M365 138 L367 145 L374 147 L367 149 L365 156 L363 149 L356 147 L363 145 Z" opacity="0.85"/>
+        <path class="star-twinkle-3" d="M1070 86 L1073 95 L1082 98 L1073 101 L1070 110 L1067 101 L1058 98 L1067 95 Z"/>
+        <path class="star-twinkle-1" d="M890 156 L892 162 L898 164 L892 166 L890 172 L888 166 L882 164 L888 162 Z" opacity="0.8"/>
+        <path class="star-twinkle-2" d="M126 218 L128 224 L134 226 L128 228 L126 234 L124 228 L118 226 L124 224 Z" opacity="0.75"/>
+        <path class="star-twinkle-3" d="M530 72 L532 78 L538 80 L532 82 L530 88 L528 82 L522 80 L528 78 Z" opacity="0.9"/>
+        <path class="star-twinkle-1" d="M962 66 L964 72 L970 74 L964 76 L962 82 L960 76 L954 74 L960 72 Z" opacity="0.78"/>
+        <!-- 細小星點 -->
+        <circle class="star-twinkle-2" cx="290" cy="245" r="2.1" opacity="0.7"/>
+        <circle class="star-twinkle-3" cx="448" cy="202" r="1.8" opacity="0.65"/>
+        <circle class="star-twinkle-1" cx="165" cy="312" r="2.3" opacity="0.6"/>
+        <circle class="star-twinkle-2" cx="760" cy="188" r="2" opacity="0.55"/>
+        <circle class="star-twinkle-3" cx="315" cy="68" r="1.7" opacity="0.75"/>
+      </g>
+
+      <!-- 3. 左側低空柔雲 -->
+      <g class="cloud-drift-mid" opacity="0.92">
+        <path d="M-40 605 Q10 535 90 545 Q145 488 228 518 Q290 482 365 524 Q430 518 468 572 Q502 585 520 622 L-40 622 Z" fill="url(#cloudShadowGrad)" opacity="0.65"/>
+        <path d="M-40 605 Q20 528 96 544 Q152 496 226 526 Q285 496 350 538 Q410 542 444 592 L-40 605 Z" fill="#f9faf4"/>
+      </g>
+
+      <!-- 4. 右側高聳龐大童話積雲（忠實還原參考圖右側巨雲構圖） -->
+      <g class="cloud-drift-slow">
+        <!-- 雲團暗部青灰層 -->
+        <path d="M920 620
+                 C890 548 930 462 1005 446
+                 C968 380 1005 288 1086 270
+                 C1098 186 1168 122 1255 128
+                 C1294 62 1384 35 1475 68
+                 L1475 635 Z"
+              fill="url(#cloudShadowGrad)" opacity="0.88"/>
+        <!-- 雲團暖象牙白主亮部 -->
+        <path d="M956 620
+                 C928 552 964 478 1036 462
+                 C998 398 1034 306 1114 290
+                 C1124 202 1196 142 1280 150
+                 C1318 82 1406 58 1480 90
+                 L1480 625 Z"
+              fill="url(#cloudMainGrad)"/>
+        <!-- 雲緣純白蓬鬆高光團 -->
+        <circle cx="1186" cy="245" r="76" fill="#fcfdf9" opacity="0.85"/>
+        <circle cx="1290" cy="186" r="96" fill="#ffffff" opacity="0.88"/>
+        <circle cx="1396" cy="128" r="102" fill="#ffffff" opacity="0.9"/>
+        <circle cx="1078" cy="366" r="82" fill="#f9faf4" opacity="0.82"/>
+        <circle cx="1032" cy="495" r="94" fill="#f4f8f5" opacity="0.78"/>
+        <!-- 雲團柔和青灰褶皺陰影 -->
+        <path d="M1110 385 Q1165 342 1222 372 Q1278 338 1340 382 Q1300 422 1215 418 Q1152 435 1110 385 Z" fill="#b7d3dc" opacity="0.42"/>
+        <path d="M1220 278 Q1274 242 1345 268 Q1390 250 1435 285 Q1365 316 1278 308 Z" fill="#b7d3dc" opacity="0.34"/>
+      </g>
+
+      <!-- 5. 遠景雲端霧氣童話尖塔城堡（位於右側遠丘） -->
+      <g opacity="0.9">
+        <!-- 城堡周圍夢幻霧氣 -->
+        <ellipse cx="1135" cy="596" rx="220" ry="62" fill="url(#mistGlow)"/>
+
+        <!-- 城堡主體與多層尖塔剪影 -->
+        <g transform="translate(970, 326)">
+          <!-- 中央最高尖塔 -->
+          <polygon points="154,18 144,82 164,82" fill="url(#castleHighlightGrad)"/>
+          <rect x="145" y="82" width="18" height="92" fill="url(#castleMistGrad)"/>
+          <!-- 尖塔裝飾小尖角 -->
+          <polygon points="140,78 146,94 134,94" fill="#a2d6df" opacity="0.85"/>
+          <polygon points="168,78 174,94 162,94" fill="#8dc5d1" opacity="0.85"/>
+          <!-- 頂端旗幟 -->
+          <line x1="154" y1="6" x2="154" y2="20" stroke="#e2f6f7" stroke-width="1.6"/>
+          <polygon points="154,7 166,11 154,15" fill="#e2f6f7" opacity="0.9"/>
+
+          <!-- 左側高塔 -->
+          <polygon points="104,76 92,130 116,130" fill="url(#castleHighlightGrad)"/>
+          <rect x="94" y="130" width="20" height="106" fill="url(#castleMistGrad)"/>
+          <!-- 右側高塔 -->
+          <polygon points="204,88 193,136 215,136" fill="url(#castleHighlightGrad)"/>
+          <rect x="195" y="136" width="18" height="100" fill="url(#castleMistGrad)"/>
+
+          <!-- 外側細尖塔群 -->
+          <polygon points="56,144 47,182 65,182" fill="#b4e2e6" opacity="0.8"/>
+          <rect x="49" y="182" width="14" height="72" fill="url(#castleMistGrad)"/>
+          <polygon points="246,148 238,184 254,184" fill="#9bd2dc" opacity="0.8"/>
+          <rect x="240" y="184" width="12" height="68" fill="url(#castleMistGrad)"/>
+
+          <!-- 城堡城牆、屋簷與拱廊 -->
+          <path d="M22,256 L22,208 L45,198 L72,204 L88,168 L138,158 L172,158 L220,174 L268,202 L292,216 L292,256 Z" fill="url(#castleMistGrad)"/>
+          <!-- 城堡微光小窗 -->
+          <g fill="#f6fdfc" opacity="0.72">
+            <rect x="151" y="96" width="5" height="10" rx="2.5"/>
+            <rect x="151" y="118" width="5" height="10" rx="2.5"/>
+            <rect x="101" y="146" width="5" height="9" rx="2.5"/>
+            <rect x="201" y="152" width="5" height="9" rx="2.5"/>
+            <rect x="132" y="184" width="6" height="12" rx="3"/>
+            <rect x="151" y="184" width="6" height="12" rx="3"/>
+            <rect x="170" y="184" width="6" height="12" rx="3"/>
+          </g>
+        </g>
+
+        <!-- 城堡前方浮動薄霧 -->
+        <ellipse cx="1115" cy="588" rx="250" ry="38" fill="#e9f7f4" opacity="0.58" filter="url(#softBlur)"/>
+      </g>
+
+      <!-- 6. 遠處陽光柔綠山丘 -->
+      <path d="M0 612 Q280 572 580 598 Q960 622 1440 562 L1440 720 L0 720 Z" fill="url(#farHillGrad)"/>
+      <path d="M0 644 Q380 606 760 634 Q1120 658 1440 608 L1440 760 L0 760 Z" fill="url(#meadowBackGrad)"/>
+
+      <!-- 7. 中景深青綠樹影山坡（對應參考圖中景深青色樹線） -->
+      <path d="M0 718
+               Q110 695 220 714
+               Q340 732 475 710
+               Q620 688 765 702
+               Q910 716 1080 676
+               Q1250 634 1440 650
+               L1440 795 L0 795 Z"
+            fill="url(#forestRidgeGrad)"/>
+      <!-- 樹影波浪頂部細節 -->
+      <path d="M840 694 Q865 676 892 688 Q920 666 952 682 Q982 658 1018 674 Q1050 650 1086 666 Q1120 642 1160 656 Q1204 634 1244 648 Q1286 626 1330 642 Q1378 622 1440 640 L1440 695 L840 710 Z"
+            fill="#234f4e" opacity="0.9"/>
+
+      <!-- 8. 前景陽光灑落的金黃嫩綠草原 -->
+      <path d="M0 738 Q340 716 720 742 Q1120 768 1440 726 L1440 900 L0 900 Z" fill="url(#meadowFrontGrad)"/>
+      <!-- 草原陽光斑駁高光帶 -->
+      <ellipse cx="320" cy="825" rx="340" ry="52" fill="#edf196" opacity="0.46"/>
+      <ellipse cx="1090" cy="835" rx="360" ry="58" fill="#edf196" opacity="0.42"/>
+
+      <!-- 9. 前景微風輕搖草葉群 -->
+      <g stroke-linecap="round" fill="none">
+        <g class="grass-sway-a" stroke="#78a53d" stroke-width="4.5" opacity="0.82">
+          <path d="M45 905 Q32 842 54 786"/>
+          <path d="M88 905 Q96 848 118 802"/>
+          <path d="M148 905 Q138 852 154 810"/>
+          <path d="M240 905 Q252 848 272 806"/>
+          <path d="M1190 905 Q1176 845 1198 796"/>
+          <path d="M1285 905 Q1298 844 1322 790"/>
+          <path d="M1370 905 Q1358 840 1384 780"/>
+        </g>
+        <g class="grass-sway-b" stroke="#b5d158" stroke-width="3.8" opacity="0.88">
+          <path d="M68 905 Q58 855 76 804"/>
+          <path d="M192 905 Q205 858 220 820"/>
+          <path d="M325 905 Q316 862 332 828"/>
+          <path d="M1115 905 Q1128 858 1144 824"/>
+          <path d="M1240 905 Q1228 852 1246 804"/>
+          <path d="M1332 905 Q1346 854 1364 808"/>
+          <path d="M1408 905 Q1398 850 1418 798"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 背景二：前景底部柔焦奶油白與淡金色野花（增添景深氛圍） -->
+  <div class="foreground-bokeh" aria-hidden="true">
+    <svg class="w-full h-full" viewBox="0 0 1440 120" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <filter id="flowerBokeh" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.4"/>
+        </filter>
+        <radialGradient id="petalCream" cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#fffef5"/>
+          <stop offset="70%" stop-color="#f7ecc3"/>
+          <stop offset="100%" stop-color="#e5cf86" stop-opacity="0.7"/>
+        </radialGradient>
+      </defs>
+      <g filter="url(#flowerBokeh)">
+        <!-- 左下角柔和花朵 -->
+        <g class="flower-sway">
+          <path d="M118 122 Q112 85 104 60" stroke="#628a37" stroke-width="5" fill="none"/>
+          <ellipse cx="102" cy="56" rx="22" ry="12" fill="url(#petalCream)" transform="rotate(-12 102 56)"/>
+          <ellipse cx="102" cy="54" rx="8" ry="5" fill="#e6b952"/>
+        </g>
+        <g class="flower-sway" style="animation-delay: -1.6s;">
+          <path d="M236 125 Q244 96 250 76" stroke="#719a42" stroke-width="4" fill="none"/>
+          <ellipse cx="252" cy="72" rx="16" ry="9" fill="url(#petalCream)" transform="rotate(10 252 72)"/>
+          <ellipse cx="252" cy="71" rx="6" ry="3.5" fill="#ecc463"/>
+        </g>
+        <!-- 右下角柔焦大白花與小花 -->
+        <g class="flower-sway" style="animation-delay: -0.8s;">
+          <path d="M1286 125 Q1278 86 1266 52" stroke="#5d8434" stroke-width="6" fill="none"/>
+          <ellipse cx="1264" cy="48" rx="30" ry="16" fill="url(#petalCream)" transform="rotate(8 1264 48)"/>
+          <ellipse cx="1264" cy="46" rx="11" ry="6" fill="#dfb34c"/>
+        </g>
+        <g class="flower-sway" style="animation-delay: -2.4s;">
+          <path d="M1158 124 Q1166 98 1172 78" stroke="#6c943e" stroke-width="4.5" fill="none"/>
+          <ellipse cx="1174" cy="74" rx="18" ry="10" fill="url(#petalCream)" transform="rotate(-8 1174 74)"/>
+          <ellipse cx="1174" cy="73" rx="6.5" ry="3.8" fill="#e6be5b"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 環境蒲公英光點與落盤星光畫布 -->
+  <canvas id="ambient-canvas"></canvas>
+
+  <!-- 通關慶祝星光花瓣畫布 -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- =========================================================
+       主遊戲介面容器
+       ========================================================= -->
+  <div class="relative z-10 w-full max-w-4xl flex flex-col gap-2.5 sm:gap-3.5">
+
+    <!-- 頂部童話襯線主標題與右上快捷功能 -->
+    <header class="relative flex flex-col items-center justify-center pt-0.5 sm:pt-1">
+      <!-- 頂部左右快捷按鈕（手機版置於標題上方一行，電腦版優雅浮動於右上角） -->
+      <div class="w-full flex items-center justify-end gap-2 mb-1 sm:mb-0 sm:absolute sm:right-0 sm:top-1 z-20">
+        <button id="btn-sound" type="button"
+          class="game-btn btn-ivory flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold">
+          <span id="icon-sound" class="inline-flex items-center"></span>
+          <span id="label-sound">音效開</span>
+        </button>
+        <button id="btn-rules" type="button"
+          class="game-btn btn-ivory flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold">
+          <svg class="w-4 h-4 text-[#2b7f96]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>遊戲規則</span>
+        </button>
+      </div>
+
+      <!-- 置中純白童話襯線徽標標題 -->
+      <div class="flex items-center justify-center gap-2.5 sm:gap-4 select-none">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <span class="title-ornament-line w-8 sm:w-16 block"></span>
+          <span class="text-white/95 text-xs sm:text-sm drop-shadow">✦</span>
+        </div>
+        <h1 class="font-fairy fairy-title text-3xl sm:text-4xl md:text-[2.6rem] font-black leading-none pl-[0.2em]">
+          河內塔
+        </h1>
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <span class="text-white/95 text-xs sm:text-sm drop-shadow">✦</span>
+          <span class="title-ornament-line w-8 sm:w-16 block"></span>
+        </div>
+      </div>
+
+      <!-- 副標題 -->
+      <p class="font-fairy text-xs sm:text-sm tracking-[0.28em] text-[#f6fdfd] mt-1.5 pl-[0.28em] drop-shadow-[0_1px_6px_rgba(17,67,85,0.65)]">
+        雲端城堡的秘境試煉
+      </p>
+    </header>
+
+    <!-- 即時數據牌與圓盤層數設定列 -->
+    <section class="fairy-glass-card rounded-2xl p-2.5 sm:p-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 sm:gap-3">
+      <!-- 三格即時數據 -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-2.5 flex-1">
+        <div class="stat-pill rounded-xl px-2 py-1.5 sm:px-3.5 sm:py-2 flex flex-col items-center justify-center">
+          <span class="text-[11px] sm:text-xs font-bold text-[#52737c]">目前步數</span>
+          <span id="stat-moves" class="text-lg sm:text-2xl font-black text-[#217087] tabular-nums leading-tight mt-0.5">0</span>
+        </div>
+        <div class="stat-pill rounded-xl px-2 py-1.5 sm:px-3.5 sm:py-2 flex flex-col items-center justify-center">
+          <span class="text-[11px] sm:text-xs font-bold text-[#52737c]">最少步數</span>
+          <span id="stat-min-moves" class="text-lg sm:text-2xl font-black text-[#b5872a] tabular-nums leading-tight mt-0.5">15</span>
+        </div>
+        <div class="stat-pill rounded-xl px-2 py-1.5 sm:px-3.5 sm:py-2 flex flex-col items-center justify-center">
+          <span class="text-[11px] sm:text-xs font-bold text-[#52737c]">經過時間</span>
+          <span id="stat-timer" class="text-lg sm:text-2xl font-black text-[#2b535e] tabular-nums leading-tight mt-0.5">00:00</span>
+        </div>
+      </div>
+
+      <!-- 圓盤層數即時切換（3 至 8 層） -->
+      <div class="flex flex-col sm:flex-row md:flex-col lg:flex-row items-center justify-between md:justify-end gap-2 pt-2 border-t border-[#d8c796]/60 md:pt-0 md:border-t-0 md:pl-3 md:border-l">
+        <span class="text-xs sm:text-sm font-bold text-[#2b535e] whitespace-nowrap flex items-center gap-1">
+          <span class="text-[#c99d3b]">✦</span>
+          <span>圓盤層數</span>
+        </span>
+        <div id="disk-selector" class="inline-flex items-center bg-[#f2ecda]/90 border border-[#d8c796]/80 p-1 rounded-xl gap-1" role="group" aria-label="選擇圓盤層數">
+          <!-- 由腳本動態建立 3 至 8 層按鈕 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 河內塔主遊戲舞台（白玉尖塔柱與雕花象牙白石砌露台） -->
+    <main class="stage-panel rounded-3xl px-2.5 pt-3 pb-3 sm:px-5 sm:pt-4 sm:pb-4 relative overflow-hidden">
+      <!-- 舞台四角細緻金色角花 -->
+      <span class="pointer-events-none select-none absolute top-2 left-3 text-[#c9ad68]/70 text-xs">✦</span>
+      <span class="pointer-events-none select-none absolute top-2 right-3 text-[#c9ad68]/70 text-xs">✦</span>
+
+      <!-- 即時操作回饋提示浮條 -->
+      <div id="toast-message"
+        class="toast-banner toast-hidden absolute top-3 left-1/2 z-40 px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg whitespace-nowrap max-w-[92%] truncate flex items-center gap-1.5 border"
+        role="status" aria-live="polite">
+        <span id="toast-icon" class="shrink-0">✦</span>
+        <span id="toast-text">無法放置：較大的圓盤不可疊在較小的圓盤上方</span>
+      </div>
+
+      <!-- 自動演示進行中徽章 -->
+      <div id="auto-badge" class="hidden absolute top-3 right-3 sm:top-3.5 sm:right-4 z-30 items-center gap-1.5 px-3 py-1 rounded-full bg-[#fffdf6]/95 border border-[#d8c796] text-[#217087] text-xs font-bold shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-[#e0b85c] animate-ping"></span>
+        <span>自動演示中</span>
+      </div>
+
+      <!-- 互動棋盤容器 -->
+      <div id="game-stage" class="relative w-full h-[275px] sm:h-[335px] md:h-[365px] select-none">
+        <!-- 三根白玉尖塔柱感應區域 -->
+        <div class="grid grid-cols-3 h-full w-full pb-[52px] sm:pb-[58px]">
+          <!-- 起點柱 -->
+          <div class="peg-zone" data-peg="0" aria-label="起點柱">
+            <div class="peg-pedestal-glow"></div>
+            <div class="peg-rod" id="peg-rod-0">
+              <div class="peg-collar"></div>
+              <svg class="peg-finial" viewBox="0 0 28 28" aria-hidden="true">
+                <defs>
+                  <linearGradient id="crystalGrad0" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="45%" stop-color="#d7f2f6"/>
+                    <stop offset="100%" stop-color="#7ec4d2"/>
+                  </linearGradient>
+                </defs>
+                <polygon points="14,1 21,14 14,27 7,14" fill="url(#crystalGrad0)" stroke="#d8b96a" stroke-width="1.3"/>
+                <polygon points="14,4 17.5,14 14,24 10.5,14" fill="#ffffff" opacity="0.62"/>
+              </svg>
+            </div>
+            <div class="peg-base-ring"></div>
+          </div>
+
+          <!-- 中轉柱 -->
+          <div class="peg-zone" data-peg="1" aria-label="中轉柱">
+            <div class="peg-pedestal-glow"></div>
+            <div class="peg-rod" id="peg-rod-1">
+              <div class="peg-collar"></div>
+              <svg class="peg-finial" viewBox="0 0 28 28" aria-hidden="true">
+                <defs>
+                  <linearGradient id="crystalGrad1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="45%" stop-color="#d7f2f6"/>
+                    <stop offset="100%" stop-color="#7ec4d2"/>
+                  </linearGradient>
+                </defs>
+                <polygon points="14,1 21,14 14,27 7,14" fill="url(#crystalGrad1)" stroke="#d8b96a" stroke-width="1.3"/>
+                <polygon points="14,4 17.5,14 14,24 10.5,14" fill="#ffffff" opacity="0.62"/>
+              </svg>
+            </div>
+            <div class="peg-base-ring"></div>
+          </div>
+
+          <!-- 目標柱 -->
+          <div class="peg-zone" data-peg="2" aria-label="目標柱">
+            <div class="peg-pedestal-glow"></div>
+            <div class="peg-rod" id="peg-rod-2">
+              <div class="peg-collar"></div>
+              <svg class="peg-finial" viewBox="0 0 28 28" aria-hidden="true">
+                <defs>
+                  <linearGradient id="crystalGrad2" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fffdf4"/>
+                    <stop offset="48%" stop-color="#f7df94"/>
+                    <stop offset="100%" stop-color="#d8a944"/>
+                  </linearGradient>
+                </defs>
+                <polygon points="14,1 21,14 14,27 7,14" fill="url(#crystalGrad2)" stroke="#c79734" stroke-width="1.3"/>
+                <polygon points="14,4 17.5,14 14,24 10.5,14" fill="#ffffff" opacity="0.65"/>
+              </svg>
+            </div>
+            <div class="peg-base-ring"></div>
+          </div>
+        </div>
+
+        <!-- 魔法圓盤絕對定位渲染層 -->
+        <div id="disks-layer" class="absolute inset-0 pointer-events-none z-10"></div>
+
+        <!-- 底部雕花象牙白石砌露台、藤蔓小花與緞帶銘牌 -->
+        <div class="absolute bottom-0 left-0 right-0 flex flex-col z-20 pointer-events-none">
+          <div class="stone-terrace w-full h-4 sm:h-[18px] relative">
+            <!-- 左側嫩綠藤蔓與小花點綴 -->
+            <svg class="absolute -left-1 -top-3.5 w-16 h-9 sm:w-20 sm:h-10" viewBox="0 0 80 40" aria-hidden="true">
+              <path d="M4 28 Q20 14 44 20 Q60 24 72 18" stroke="#6aa03e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <ellipse cx="22" cy="15" rx="6" ry="3.2" fill="#95c755" transform="rotate(-24 22 15)"/>
+              <ellipse cx="38" cy="22" rx="6" ry="3" fill="#7eb448" transform="rotate(18 38 22)"/>
+              <ellipse cx="56" cy="18" rx="5" ry="2.6" fill="#a2cf62" transform="rotate(-14 56 18)"/>
+              <circle cx="15" cy="20" r="3.4" fill="#fffdf4"/>
+              <circle cx="15" cy="20" r="1.4" fill="#e6b94c"/>
+              <circle cx="48" cy="17" r="2.6" fill="#fff8dc"/>
+              <circle cx="48" cy="17" r="1.1" fill="#e6b94c"/>
+            </svg>
+
+            <!-- 右側嫩綠藤蔓與小花點綴 -->
+            <svg class="absolute -right-1 -top-3.5 w-16 h-9 sm:w-20 sm:h-10" viewBox="0 0 80 40" aria-hidden="true">
+              <path d="M76 28 Q60 14 36 20 Q20 24 8 18" stroke="#6aa03e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <ellipse cx="58" cy="15" rx="6" ry="3.2" fill="#95c755" transform="rotate(24 58 15)"/>
+              <ellipse cx="42" cy="22" rx="6" ry="3" fill="#7eb448" transform="rotate(-18 42 22)"/>
+              <ellipse cx="24" cy="18" rx="5" ry="2.6" fill="#a2cf62" transform="rotate(14 24 18)"/>
+              <circle cx="65" cy="20" r="3.4" fill="#fffdf4"/>
+              <circle cx="65" cy="20" r="1.4" fill="#e6b94c"/>
+              <circle cx="32" cy="17" r="2.6" fill="#fff8dc"/>
+              <circle cx="32" cy="17" r="1.1" fill="#e6b94c"/>
+            </svg>
+          </div>
+
+          <!-- 三根塔柱緞帶銘牌 -->
+          <div class="grid grid-cols-3 pt-2">
+            <div class="flex justify-center">
+              <span class="ribbon-plaque font-fairy px-3 sm:px-4 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold tracking-widest">
+                起點柱
+              </span>
+            </div>
+            <div class="flex justify-center">
+              <span class="ribbon-plaque font-fairy px-3 sm:px-4 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold tracking-widest">
+                中轉柱
+              </span>
+            </div>
+            <div class="flex justify-center">
+              <span class="ribbon-plaque ribbon-plaque-target font-fairy px-3 sm:px-4 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold tracking-widest">
+                目標柱
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部柔和提示文字 -->
+      <p class="text-center text-[11px] sm:text-xs text-[#4b6f78] mt-1.5 font-medium">
+        點擊柱子可輕盈浮起並移置圓盤，亦可直接按住頂端圓盤拖放至目標柱
+      </p>
+    </main>
+
+    <!-- 底部功能控制列 -->
+    <section class="fairy-glass-card rounded-2xl p-2.5 sm:p-3.5 flex flex-wrap items-center justify-center sm:justify-between gap-2 sm:gap-3">
+      <!-- 復原與重新開始 -->
+      <div class="flex items-center gap-2">
+        <button id="btn-undo" type="button" disabled
+          class="game-btn btn-ivory flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm">
+          <svg class="w-4 h-4 text-[#2b7f96]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7v6h6"/>
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+          </svg>
+          <span>上一步</span>
+        </button>
+
+        <button id="btn-restart" type="button"
+          class="game-btn btn-gold flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+          <span>重新開始</span>
+        </button>
+      </div>
+
+      <!-- 自動演示與三檔速度控制 -->
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <div class="inline-flex items-center bg-[#f2ecda]/90 border border-[#d8c796]/80 p-1 rounded-xl gap-1" role="group" aria-label="演示速度">
+          <button type="button" data-speed="slow" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors text-[#4d6f78] hover:text-[#1f404a]">慢速</button>
+          <button type="button" data-speed="medium" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors bg-[#fffdf6] text-[#217087] shadow-sm border border-[#d8c796]/60">中速</button>
+          <button type="button" data-speed="fast" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors text-[#4d6f78] hover:text-[#1f404a]">快速</button>
+        </div>
+
+        <button id="btn-auto" type="button"
+          class="game-btn btn-teal flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm">
+          <span id="icon-auto" class="inline-flex items-center"></span>
+          <span id="label-auto">自動演示</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- =========================================================
+       童話書頁風格：遊戲規則說明視窗
+       ========================================================= -->
+  <div id="rules-modal" class="modal-backdrop modal-closed fixed inset-0 z-50 flex items-center justify-center bg-[#103847]/55 backdrop-blur-[3px] p-4" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-panel storybook-modal rounded-3xl max-w-md w-full p-5 sm:p-6 relative">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-[#e6f3f6] border border-[#b9dce3] text-[#2b7f96] flex items-center justify-center font-bold">
+            ✦
+          </div>
+          <div>
+            <h2 id="rules-title" class="font-fairy text-xl font-black text-[#1d4854] tracking-wider">遊戲規則</h2>
+            <p class="text-[11px] text-[#6a868d] font-medium">秘境試煉手記</p>
+          </div>
+        </div>
+        <button id="btn-close-rules" type="button"
+          class="game-btn w-8 h-8 rounded-full bg-[#f2ecda] hover:bg-[#e9dfc5] text-[#4c6970] flex items-center justify-center" aria-label="關閉規則視窗">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm text-[#395b64] leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-[#fffdf7]/90 border border-[#e3d5af]">
+          <h3 class="font-fairy font-bold text-[#1f4d59] mb-1.5 flex items-center gap-1.5">
+            <span class="text-[#cf9e39]">✦</span>
+            <span>核心三項規則</span>
+          </h3>
+          <ol class="list-decimal list-inside space-y-1 text-[13px] sm:text-sm">
+            <li>目標是將所有魔法圓盤由「起點柱」完整搬移至「目標柱」。</li>
+            <li>每次只能移動任意一根塔柱最頂端的一個圓盤。</li>
+            <li>較大的圓盤絕不可疊在較小的圓盤上方（數字較大者不可置於數字較小者之上）。</li>
+          </ol>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#fffdf7]/90 border border-[#e3d5af]">
+          <h3 class="font-fairy font-bold text-[#1f4d59] mb-1.5 flex items-center gap-1.5">
+            <span class="text-[#cf9e39]">✦</span>
+            <span>操作方式與秘訣</span>
+          </h3>
+          <p class="text-[13px] sm:text-sm">
+            可先點擊來源塔柱浮起頂端圓盤，再點擊目標塔柱放下；亦支援滑鼠及觸控直接按住圓盤拖放。
+          </p>
+          <p class="text-xs text-[#647f86] mt-2 pt-2 border-t border-[#ece2c6]">
+            理論最少步數為「二的圓盤層數次方減一」：例如 3 層最少 7 步、4 層最少 15 步、5 層最少 31 步、8 層最少 255 步。
+          </p>
+        </div>
+      </div>
+
+      <button id="btn-rules-confirm" type="button"
+        class="game-btn btn-teal mt-5 w-full py-2.5 rounded-xl font-bold text-sm tracking-wide">
+        展開試煉之旅
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       童話慶祝通關視窗
+       ========================================================= -->
+  <div id="victory-modal" class="modal-backdrop modal-closed fixed inset-0 z-50 flex items-center justify-center bg-[#103847]/55 backdrop-blur-[3px] p-4" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-panel storybook-modal rounded-3xl max-w-md w-full p-6 text-center relative">
+      <!-- 頂端星冠徽章 -->
+      <div id="victory-icon-wrap" class="w-16 h-16 mx-auto mb-3 rounded-full bg-gradient-to-b from-[#fef4d3] to-[#f1d17b] border-2 border-[#d9ae4d] text-[#8a5f11] flex items-center justify-center shadow-md">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2l2.6 6.2L21 9l-4.8 4.4 1.4 6.6L12 16.6 6.4 20l1.4-6.6L3 9l6.4-.8L12 2z"/>
+        </svg>
+      </div>
+
+      <!-- 評價標籤 -->
+      <div id="victory-badge" class="inline-flex items-center gap-1 px-3.5 py-1 rounded-full text-xs font-black mb-2 bg-[#f8e7b4] text-[#7c5610] border border-[#dec073]">
+        ✦ 完美試煉 ✦
+      </div>
+
+      <h2 id="victory-title" class="font-fairy text-2xl font-black text-[#1d4854] tracking-wider">試煉達成！</h2>
+      <p id="victory-subtitle" class="text-sm text-[#4e7079] mt-1.5 mb-5 leading-relaxed">
+        完美解謎！以最少步數通過試煉
+      </p>
+
+      <!-- 成績總結格 -->
+      <div class="grid grid-cols-3 gap-2.5 mb-6">
+        <div class="rounded-2xl p-3 bg-[#fffdf7] border border-[#e2d4ae]">
+          <div class="text-xs text-[#617e86] font-bold">總步數</div>
+          <div id="summary-moves" class="text-xl font-black text-[#217087] mt-0.5 tabular-nums">15</div>
+        </div>
+        <div class="rounded-2xl p-3 bg-[#fffdf7] border border-[#e2d4ae]">
+          <div class="text-xs text-[#617e86] font-bold">最少步數</div>
+          <div id="summary-min-moves" class="text-xl font-black text-[#b5872a] mt-0.5 tabular-nums">15</div>
+        </div>
+        <div class="rounded-2xl p-3 bg-[#fffdf7] border border-[#e2d4ae]">
+          <div class="text-xs text-[#617e86] font-bold">用時</div>
+          <div id="summary-time" class="text-xl font-black text-[#2b535e] mt-0.5 tabular-nums">00:24</div>
+        </div>
+      </div>
+
+      <!-- 視窗操作按鈕 -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="btn-play-again" type="button"
+          class="game-btn btn-ivory flex-1 py-2.5 px-4 rounded-xl font-bold text-sm">
+          再玩一次
+        </button>
+        <button id="btn-next-level" type="button"
+          class="game-btn btn-teal flex-1 py-2.5 px-4 rounded-xl font-bold text-sm">
+          挑戰下一層
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 河內塔｜雲端城堡的秘境試煉
+     * 完整單頁互動程式：
+     * - 童話豎琴與八音盒／木琴即時合成音效引擎
+     * - 環境蒲公英光點、花瓣飄落與落盤金色星光微粒子系統
+     * - 點擊與拖放雙重操作、三段式平滑曲線移動動畫
+     * - 支援任意合法盤面的遞迴最佳解自動演示（三檔速度即時切換）
+     */
+    (function () {
+      'use strict';
+
+      /* =========================================================
+       * 1. 童話豎琴與八音盒／木琴合成音效引擎（純瀏覽器音訊合成）
+       * ========================================================= */
+      class FairySoundEngine {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+          // 對應 1 至 8 號圓盤的和諧大調五聲音階（圓盤越小音高越清亮）
+          this.diskScale = [
+            1046.50, // 1 號：高音 C6
+            880.00,  // 2 號：A5
+            783.99,  // 3 號：G5
+            659.25,  // 4 號：E5
+            587.33,  // 5 號：D5
+            523.25,  // 6 號：C5
+            440.00,  // 7 號：A4
+            392.00   // 8 號：G4
+          ];
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return null;
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+            return this.ctx;
+          } catch (_) {
+            return null;
+          }
+        }
+
+        /** 選取圓盤：清脆輕柔的豎琴泛音 */
+        playHarpLift(diskSize) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const baseFreq = this.diskScale[Math.min(7, Math.max(0, diskSize - 1))] || 659.25;
+
+          // 主撥弦音 + 高八度柔和泛音
+          const partials = [
+            { freq: baseFreq, amp: 0.12, dur: 0.28, type: 'triangle' },
+            { freq: baseFreq * 2, amp: 0.055, dur: 0.22, type: 'sine' }
+          ];
+
+          partials.forEach((p) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = p.type;
+            osc.frequency.setValueAtTime(p.freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(p.amp, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + p.dur + 0.02);
+          });
+        }
+
+        /** 放下圓盤：溫暖八音盒結合木琴和諧音色 */
+        playMusicBoxDrop(diskSize) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const freq = this.diskScale[Math.min(7, Math.max(0, diskSize - 1))] || 523.25;
+
+          // 溫暖木琴共鳴基音
+          const bodyOsc = ctx.createOscillator();
+          const bodyGain = ctx.createGain();
+          bodyOsc.type = 'sine';
+          bodyOsc.frequency.setValueAtTime(freq, now);
+
+          bodyGain.gain.setValueAtTime(0.0001, now);
+          bodyGain.gain.linearRampToValueAtTime(0.20, now + 0.006);
+          bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+          bodyOsc.connect(bodyGain);
+          bodyGain.connect(ctx.destination);
+          bodyOsc.start(now);
+          bodyOsc.stop(now + 0.38);
+
+          // 八音盒清透金屬泛音
+          const chimeOsc = ctx.createOscillator();
+          const chimeGain = ctx.createGain();
+          chimeOsc.type = 'triangle';
+          chimeOsc.frequency.setValueAtTime(freq * 2.0, now);
+
+          chimeGain.gain.setValueAtTime(0.0001, now);
+          chimeGain.gain.linearRampToValueAtTime(0.06, now + 0.004);
+          chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+          chimeOsc.connect(chimeGain);
+          chimeGain.connect(ctx.destination);
+          chimeOsc.start(now);
+          chimeOsc.stop(now + 0.18);
+        }
+
+        /** 復原上一步：柔和下行豎琴輕撥 */
+        playUndo() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [587.33, 440.0].forEach((freq, idx) => {
+            const start = now + idx * 0.055;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(0.11, start + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.2);
+          });
+        }
+
+        /** 違規操作：輕柔低沉雙音提示 */
+        playError() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          [246.94, 207.65].forEach((freq, idx) => {
+            const start = now + idx * 0.095;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, start);
+            osc.frequency.linearRampToValueAtTime(freq * 0.92, start + 0.11);
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(0.14, start + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.13);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.15);
+          });
+        }
+
+        /** 通關慶祝：夢幻童話豎琴琶音和弦 */
+        playVictoryHarp() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          // 夢幻大九和弦琶音
+          const arpeggio = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98];
+
+          arpeggio.forEach((freq, idx) => {
+            const start = now + idx * 0.075;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(0.14, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.95);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 1.0);
+          });
+        }
+      }
+
+      /* =========================================================
+       * 2. 環境蒲公英光點、花瓣與落盤金色星光粒子系統
+       * ========================================================= */
+      class AmbientAndSparkleSystem {
+        constructor(ambientCanvas, fxCanvas) {
+          this.ambientCanvas = ambientCanvas;
+          this.aCtx = ambientCanvas.getContext('2d');
+          this.fxCanvas = fxCanvas;
+          this.fCtx = fxCanvas.getContext('2d');
+
+          this.motes = [];
+          this.petals = [];
+          this.sparkles = [];
+          this.celebrationParticles = [];
+          this.celebrationActive = false;
+
+          this.resize();
+          this.initAmbient();
+          window.addEventListener('resize', () => this.resize());
+        }
+
+        resize() {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          this.ambientCanvas.width = w;
+          this.ambientCanvas.height = h;
+          this.fxCanvas.width = w;
+          this.fxCanvas.height = h;
+        }
+
+        initAmbient() {
+          const w = this.ambientCanvas.width;
+          const h = this.ambientCanvas.height;
+          this.motes = [];
+          this.petals = [];
+
+          // 漂浮蒲公英微光點
+          for (let i = 0; i < 28; i++) {
+            this.motes.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: 1.5 + Math.random() * 2.6,
+              vx: 0.16 + Math.random() * 0.28,
+              vy: -0.14 - Math.random() * 0.24,
+              phase: Math.random() * Math.PI * 2,
+              alpha: 0.3 + Math.random() * 0.45
+            });
+          }
+
+          // 微風飄浮奶油白小花瓣
+          for (let i = 0; i < 10; i++) {
+            this.petals.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              size: 4.5 + Math.random() * 4,
+              vx: 0.32 + Math.random() * 0.42,
+              vy: 0.12 + Math.random() * 0.24,
+              rot: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 0.025,
+              phase: Math.random() * Math.PI * 2,
+              color: Math.random() > 0.35 ? '#fffdf0' : '#f8e6a8'
+            });
+          }
+        }
+
+        /** 繪製精緻四角星芒 */
+        drawFourPointStar(ctx, x, y, outerR, color, alpha, rot = 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, alpha);
+          ctx.translate(x, y);
+          ctx.rotate(rot);
+          ctx.fillStyle = color;
+          const innerR = outerR * 0.32;
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const rad = (i * Math.PI) / 4;
+            const r = i % 2 === 0 ? outerR : innerR;
+            const px = Math.cos(rad) * r;
+            const py = Math.sin(rad) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        /** 圓盤成功落下時迸發金色星光粒子 */
+        emitDiskSparkles(clientX, clientY, diskWidth) {
+          const count = 14;
+          const spread = Math.max(24, diskWidth * 0.45);
+          for (let i = 0; i < count; i++) {
+            const sideOffset = (Math.random() - 0.5) * spread * 2;
+            const angle = -Math.PI * (0.15 + Math.random() * 0.7);
+            const speed = 1.6 + Math.random() * 2.8;
+            this.sparkles.push({
+              x: clientX + sideOffset,
+              y: clientY + (Math.random() - 0.5) * 8,
+              vx: Math.cos(angle) * speed + sideOffset * 0.02,
+              vy: Math.sin(angle) * speed - 0.8,
+              size: 4 + Math.random() * 5,
+              rot: Math.random() * Math.PI,
+              vRot: (Math.random() - 0.5) * 0.14,
+              alpha: 1,
+              decay: 0.024 + Math.random() * 0.018,
+              color: Math.random() > 0.3 ? '#ffe078' : '#fffdf2'
+            });
+          }
+        }
+
+        /** 通關慶祝：星光花瓣飄落動畫 */
+        launchVictoryShower() {
+          this.celebrationParticles = [];
+          this.celebrationActive = true;
+          const w = this.fxCanvas.width;
+          const h = this.fxCanvas.height;
+          const palette = ['#fffdf4', '#fbe28c', '#f5b398', '#f2a4b4', '#9cdbe8', '#c6e588'];
+
+          for (let i = 0; i < 115; i++) {
+            const isStar = Math.random() > 0.52;
+            this.celebrationParticles.push({
+              x: Math.random() * w,
+              y: -30 - Math.random() * (h * 0.55),
+              vx: (Math.random() - 0.42) * 2.2,
+              vy: 1.8 + Math.random() * 2.6,
+              size: isStar ? (5 + Math.random() * 6.5) : (6 + Math.random() * 6),
+              rot: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 0.07,
+              swayPhase: Math.random() * Math.PI * 2,
+              color: palette[Math.floor(Math.random() * palette.length)],
+              alpha: 0.95,
+              type: isStar ? 'star' : 'petal'
+            });
+          }
+        }
+
+        stopVictoryShower() {
+          this.celebrationActive = false;
+          this.celebrationParticles = [];
+          this.fCtx.clearRect(0, 0, this.fxCanvas.width, this.fxCanvas.height);
+        }
+
+        startLoop() {
+          const tick = () => {
+            this.renderAmbient();
+            this.renderCelebration();
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+
+        renderAmbient() {
+          const ctx = this.aCtx;
+          const w = this.ambientCanvas.width;
+          const h = this.ambientCanvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          // 1. 漂浮蒲公英光點
+          for (const m of this.motes) {
+            m.phase += 0.02;
+            m.x += m.vx + Math.sin(m.phase) * 0.18;
+            m.y += m.vy;
+            if (m.x > w + 15) m.x = -15;
+            if (m.y < -15) {
+              m.y = h + 15;
+              m.x = Math.random() * w;
+            }
+            const glowAlpha = m.alpha * (0.65 + 0.35 * Math.sin(m.phase * 1.4));
+            const grad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 3.2);
+            grad.addColorStop(0, `rgba(255, 253, 232, ${glowAlpha})`);
+            grad.addColorStop(0.5, `rgba(250, 240, 190, ${glowAlpha * 0.4})`);
+            grad.addColorStop(1, 'rgba(255, 253, 232, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r * 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 2. 柔風飄浮花瓣
+          for (const p of this.petals) {
+            p.phase += 0.022;
+            p.x += p.vx + Math.sin(p.phase) * 0.28;
+            p.y += p.vy + Math.cos(p.phase) * 0.14;
+            p.rot += p.vRot;
+            if (p.x > w + 20) p.x = -20;
+            if (p.y > h + 20) {
+              p.y = -20;
+              p.x = Math.random() * w;
+            }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = 0.72;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // 3. 圓盤落下金色星光微粒子
+          for (let i = this.sparkles.length - 1; i >= 0; i--) {
+            const s = this.sparkles[i];
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vy += 0.07;
+            s.vx *= 0.97;
+            s.rot += s.vRot;
+            s.alpha -= s.decay;
+
+            if (s.alpha <= 0.02) {
+              this.sparkles.splice(i, 1);
+            } else {
+              this.drawFourPointStar(ctx, s.x, s.y, s.size, s.color, s.alpha, s.rot);
+            }
+          }
+        }
+
+        renderCelebration() {
+          if (!this.celebrationActive) return;
+          const ctx = this.fCtx;
+          const w = this.fxCanvas.width;
+          const h = this.fxCanvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          let aliveCount = 0;
+          for (const p of this.celebrationParticles) {
+            p.swayPhase += 0.035;
+            p.x += p.vx + Math.sin(p.swayPhase) * 0.95;
+            p.y += p.vy;
+            p.rot += p.vRot;
+
+            if (p.y > h * 0.8) {
+              p.alpha -= 0.015;
+            }
+
+            if (p.alpha > 0.02 && p.y < h + 40) {
+              aliveCount++;
+              if (p.type === 'star') {
+                this.drawFourPointStar(ctx, p.x, p.y, p.size, p.color, p.alpha, p.rot);
+              } else {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size, p.size * 0.54, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
+            }
+          }
+
+          if (aliveCount === 0) {
+            this.stopVictoryShower();
+          }
+        }
+      }
+
+      /* =========================================================
+       * 3. 遊戲核心狀態與介面參照
+       * ========================================================= */
+      const MIN_DISKS = 3;
+      const MAX_DISKS = 8;
+
+      const SPEED_CONFIG = {
+        slow:   { lift: 175, glide: 250, drop: 175, pause: 240 },
+        medium: { lift: 100, glide: 155, drop: 100, pause: 115 },
+        fast:   { lift: 48,  glide: 74,  drop: 48,  pause: 36 }
+      };
+
+      const MANUAL_SPEED = { lift: 88, glide: 130, drop: 96 };
+
+      const state = {
+        diskCount: 4,
+        pegs: [[], [], []],
+        selectedPeg: null,
+        moves: 0,
+        history: [],
+        elapsedSeconds: 0,
+        timerRunning: false,
+        timerInterval: null,
+        isAnimating: false,
+        isAutoSolving: false,
+        usedAutoSolve: false,
+        isWon: false,
+        speed: 'medium',
+        animationToken: 0
+      };
+
+      const drag = {
+        active: false,
+        started: false,
+        pointerId: null,
+        sourcePeg: null,
+        diskSize: null,
+        diskEl: null,
+        startX: 0,
+        startY: 0,
+        offsetX: 0,
+        offsetY: 0,
+        hoveredPeg: null
+      };
+
+      const dom = {
+        stage: document.getElementById('game-stage'),
+        disksLayer: document.getElementById('disks-layer'),
+        pegZones: Array.from(document.querySelectorAll('.peg-zone')),
+        pegRods: [
+          document.getElementById('peg-rod-0'),
+          document.getElementById('peg-rod-1'),
+          document.getElementById('peg-rod-2')
+        ],
+        diskSelector: document.getElementById('disk-selector'),
+        statMoves: document.getElementById('stat-moves'),
+        statMinMoves: document.getElementById('stat-min-moves'),
+        statTimer: document.getElementById('stat-timer'),
+        btnUndo: document.getElementById('btn-undo'),
+        btnRestart: document.getElementById('btn-restart'),
+        btnAuto: document.getElementById('btn-auto'),
+        iconAuto: document.getElementById('icon-auto'),
+        labelAuto: document.getElementById('label-auto'),
+        autoBadge: document.getElementById('auto-badge'),
+        speedBtns: Array.from(document.querySelectorAll('.speed-btn')),
+        btnSound: document.getElementById('btn-sound'),
+        iconSound: document.getElementById('icon-sound'),
+        labelSound: document.getElementById('label-sound'),
+        btnRules: document.getElementById('btn-rules'),
+        rulesModal: document.getElementById('rules-modal'),
+        btnCloseRules: document.getElementById('btn-close-rules'),
+        btnRulesConfirm: document.getElementById('btn-rules-confirm'),
+        victoryModal: document.getElementById('victory-modal'),
+        victoryBadge: document.getElementById('victory-badge'),
+        victoryTitle: document.getElementById('victory-title'),
+        victorySubtitle: document.getElementById('victory-subtitle'),
+        victoryIconWrap: document.getElementById('victory-icon-wrap'),
+        summaryMoves: document.getElementById('summary-moves'),
+        summaryMinMoves: document.getElementById('summary-min-moves'),
+        summaryTime: document.getElementById('summary-time'),
+        btnPlayAgain: document.getElementById('btn-play-again'),
+        btnNextLevel: document.getElementById('btn-next-level'),
+        toast: document.getElementById('toast-message'),
+        toastText: document.getElementById('toast-text')
+      };
+
+      const sound = new FairySoundEngine();
+      const particles = new AmbientAndSparkleSystem(
+        document.getElementById('ambient-canvas'),
+        document.getElementById('fx-canvas')
+      );
+      const diskElements = new Map();
+      let toastTimer = null;
+
+      /* =========================================================
+       * 4. 工具與響應式座標運算
+       * ========================================================= */
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function formatTime(totalSec) {
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function calcMinMoves(count) {
+        return Math.pow(2, count) - 1;
+      }
+
+      function showToast(text, type = 'error') {
+        clearTimeout(toastTimer);
+        dom.toastText.textContent = text;
+        dom.toast.classList.remove(
+          'bg-[#c95367]', 'border-[#f4c0c9]', 'text-[#fffdf6]',
+          'bg-[#267a91]', 'border-[#b9e2eb]'
+        );
+
+        if (type === 'info') {
+          dom.toast.classList.add('bg-[#267a91]', 'border-[#b9e2eb]', 'text-[#fffdf6]');
+        } else {
+          dom.toast.classList.add('bg-[#c95367]', 'border-[#f4c0c9]', 'text-[#fffdf6]');
+        }
+
+        dom.toast.classList.remove('toast-hidden');
+        dom.toast.classList.add('toast-visible');
+
+        toastTimer = setTimeout(() => {
+          dom.toast.classList.remove('toast-visible');
+          dom.toast.classList.add('toast-hidden');
+        }, 2300);
+      }
+
+      function getLayoutMetrics() {
+        const rect = dom.stage.getBoundingClientRect();
+        const stageW = rect.width;
+        const stageH = rect.height;
+        const isCompact = stageW < 520;
+
+        const baseAreaH = isCompact ? 54 : 60;
+        const topClearance = isCompact ? 62 : 74;
+        const pegHeight = Math.max(135, stageH - baseAreaH - topClearance);
+
+        const colW = stageW / 3;
+        const maxWidthRatio = Math.min(0.88, 0.72 + (state.diskCount - 3) * 0.032);
+        const maxDiskW = Math.min(colW * maxWidthRatio, 232);
+        const minDiskW = Math.max(colW * 0.30, isCompact ? 42 : 52);
+
+        const diskGap = 2;
+        const maxPossibleH = Math.floor((pegHeight - 20) / Math.max(state.diskCount, 6)) - diskGap;
+        const diskH = Math.max(19, Math.min(isCompact ? 25 : 30, maxPossibleH));
+
+        // 浮起高度位於白玉水晶尖頂之上
+        const liftBottom = baseAreaH + pegHeight + (isCompact ? 18 : 24);
+
+        return {
+          stageW,
+          stageH,
+          colW,
+          baseAreaH,
+          pegHeight,
+          maxDiskW,
+          minDiskW,
+          diskH,
+          diskGap,
+          liftBottom
+        };
+      }
+
+      function getDiskWidth(diskSize, metrics) {
+        if (state.diskCount <= 1) return metrics.maxDiskW;
+        const ratio = (diskSize - 1) / (state.diskCount - 1);
+        return metrics.minDiskW + ratio * (metrics.maxDiskW - metrics.minDiskW);
+      }
+
+      function getDiskPosition(pegIndex, stackIndex, diskSize, metrics) {
+        const width = getDiskWidth(diskSize, metrics);
+        const centerX = metrics.colW * (pegIndex + 0.5);
+        const left = centerX - width / 2;
+        const bottom = metrics.baseAreaH + 3 + stackIndex * (metrics.diskH + metrics.diskGap);
+        return { left, bottom, width, height: metrics.diskH };
+      }
+
+      /* =========================================================
+       * 5. 介面繪製、塔柱金色光暈提示與狀態同步
+       * ========================================================= */
+      function renderSoundButton() {
+        if (sound.enabled) {
+          dom.labelSound.textContent = '音效開';
+          dom.iconSound.innerHTML = `
+            <svg class="w-4 h-4 text-[#2b7f96]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>`;
+        } else {
+          dom.labelSound.textContent = '音效關';
+          dom.iconSound.innerHTML = `
+            <svg class="w-4 h-4 text-[#8aa1a8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>`;
+        }
+      }
+
+      function renderAutoButton() {
+        if (state.isAutoSolving) {
+          dom.labelAuto.textContent = '停止演示';
+          dom.btnAuto.classList.remove('btn-teal');
+          dom.btnAuto.classList.add('btn-rose');
+          dom.iconAuto.innerHTML = `
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="6" width="12" height="12" rx="2"/>
+            </svg>`;
+          dom.autoBadge.classList.remove('hidden');
+          dom.autoBadge.classList.add('inline-flex');
+        } else {
+          dom.labelAuto.textContent = '自動演示';
+          dom.btnAuto.classList.remove('btn-rose');
+          dom.btnAuto.classList.add('btn-teal');
+          dom.iconAuto.innerHTML = `
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>`;
+          dom.autoBadge.classList.add('hidden');
+          dom.autoBadge.classList.remove('inline-flex');
+        }
+      }
+
+      function renderDiskSelector() {
+        dom.diskSelector.innerHTML = '';
+        for (let count = MIN_DISKS; count <= MAX_DISKS; count++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = String(count);
+          btn.setAttribute('aria-label', count + ' 層圓盤');
+          const active = count === state.diskCount;
+          btn.className = active
+            ? 'w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs sm:text-sm font-black bg-[#2b7f96] text-[#fffdf6] shadow-sm transition-all'
+            : 'w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs sm:text-sm font-bold text-[#4a6d76] hover:bg-[#fffdf6] hover:text-[#217087] transition-all';
+          btn.addEventListener('click', () => {
+            if (count !== state.diskCount) {
+              initGame(count);
+            }
+          });
+          dom.diskSelector.appendChild(btn);
+        }
+      }
+
+      function updateStatsUI() {
+        dom.statMoves.textContent = String(state.moves);
+        dom.statMinMoves.textContent = String(calcMinMoves(state.diskCount));
+        dom.statTimer.textContent = formatTime(state.elapsedSeconds);
+        dom.btnUndo.disabled = state.history.length === 0 || state.isAutoSolving || state.isAnimating || state.isWon;
+      }
+
+      /** 更新塔柱可放置金色光暈提示 */
+      function updateValidTargetGlows(activeSourcePeg = null) {
+        dom.pegZones.forEach((zone, idx) => {
+          const shouldGlow = activeSourcePeg !== null && idx !== activeSourcePeg && canMove(activeSourcePeg, idx);
+          zone.classList.toggle('valid-glow', shouldGlow);
+        });
+      }
+
+      function clearPegDragHighlights() {
+        dom.pegZones.forEach((zone) => {
+          zone.classList.remove('drag-hover-valid', 'drag-hover-invalid', 'valid-glow');
+        });
+      }
+
+      function buildDiskElements() {
+        dom.disksLayer.innerHTML = '';
+        diskElements.clear();
+
+        for (let size = 1; size <= state.diskCount; size++) {
+          const el = document.createElement('div');
+          el.className = `disk disk-color-${size}`;
+          el.dataset.size = String(size);
+          el.style.pointerEvents = 'auto';
+
+          // 兩側星點紋飾（大於最小號或寬度足夠時皆優雅呈現）
+          const leftStar = document.createElement('span');
+          leftStar.className = 'disk-ornament disk-ornament-left';
+          leftStar.textContent = '✦';
+
+          const rightStar = document.createElement('span');
+          rightStar.className = 'disk-ornament disk-ornament-right';
+          rightStar.textContent = '✦';
+
+          const badge = document.createElement('span');
+          badge.className = 'disk-badge';
+          badge.textContent = String(size);
+
+          el.appendChild(leftStar);
+          el.appendChild(badge);
+          el.appendChild(rightStar);
+
+          el.addEventListener('pointerdown', (e) => handleDiskPointerDown(e, size));
+
+          dom.disksLayer.appendChild(el);
+          diskElements.set(size, el);
+        }
+      }
+
+      function layoutBoard(animate = false) {
+        const metrics = getLayoutMetrics();
+
+        dom.pegRods.forEach((rod) => {
+          rod.style.height = metrics.pegHeight + 'px';
+        });
+
+        for (let p = 0; p < 3; p++) {
+          const stack = state.pegs[p];
+          stack.forEach((diskSize, idx) => {
+            const el = diskElements.get(diskSize);
+            if (!el) return;
+            if (drag.started && drag.diskSize === diskSize) return;
+
+            const isTop = idx === stack.length - 1;
+            const isSelected = isTop && state.selectedPeg === p;
+            const pos = getDiskPosition(p, idx, diskSize, metrics);
+
+            el.style.transition = animate
+              ? 'left 0.18s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.18s cubic-bezier(0.22, 1, 0.36, 1)'
+              : 'none';
+            el.style.width = pos.width + 'px';
+            el.style.height = pos.height + 'px';
+            el.style.left = pos.left + 'px';
+            el.style.bottom = (isSelected ? metrics.liftBottom : pos.bottom) + 'px';
+
+            el.classList.toggle('is-top', isTop && !state.isAutoSolving && !state.isWon);
+            el.classList.toggle('is-selected', isSelected);
+
+            // 較小圓盤在極窄手機螢幕下自動微調側邊星點可見性
+            const stars = el.querySelectorAll('.disk-ornament');
+            stars.forEach((st) => {
+              st.style.opacity = pos.width < 56 ? '0' : '0.88';
+            });
+          });
+        }
+
+        if (!drag.started) {
+          updateValidTargetGlows(state.selectedPeg);
+        }
+      }
+
+      /* =========================================================
+       * 6. 計時器控制
+       * ========================================================= */
+      function startTimerIfNeeded() {
+        if (state.timerRunning || state.isWon) return;
+        state.timerRunning = true;
+        state.timerInterval = setInterval(() => {
+          state.elapsedSeconds += 1;
+          dom.statTimer.textContent = formatTime(state.elapsedSeconds);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        state.timerRunning = false;
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      /* =========================================================
+       * 7. 規則判定、星光落點與三段式流暢曲線動畫
+       * ========================================================= */
+      function canMove(fromPeg, toPeg) {
+        if (fromPeg === toPeg) return false;
+        const source = state.pegs[fromPeg];
+        const target = state.pegs[toPeg];
+        if (source.length === 0) return false;
+        if (target.length === 0) return true;
+        return source[source.length - 1] < target[target.length - 1];
+      }
+
+      function triggerInvalidFeedback(diskEl, targetPegIndex) {
+        sound.playError();
+        showToast('無法放置：較大的圓盤不可疊在較小的圓盤上方', 'error');
+
+        if (diskEl) {
+          diskEl.classList.remove('is-shaking');
+          void diskEl.offsetWidth;
+          diskEl.classList.add('is-shaking');
+          setTimeout(() => diskEl.classList.remove('is-shaking'), 440);
+        }
+
+        const pegEl = dom.pegZones[targetPegIndex];
+        if (pegEl) {
+          pegEl.classList.remove('peg-error-flash');
+          void pegEl.offsetWidth;
+          pegEl.classList.add('peg-error-flash');
+          setTimeout(() => pegEl.classList.remove('peg-error-flash'), 460);
+        }
+      }
+
+      function emitSparkleAtDisk(diskEl) {
+        if (!diskEl) return;
+        const rect = diskEl.getBoundingClientRect();
+        particles.emitDiskSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width);
+      }
+
+      async function executeMove(fromPeg, toPeg, options = {}) {
+        const {
+          isUndo = false,
+          fromAlreadyLifted = false,
+          timing = MANUAL_SPEED,
+          skipLiftAndGlide = false
+        } = options;
+
+        const token = state.animationToken;
+        const sourceStack = state.pegs[fromPeg];
+        const targetStack = state.pegs[toPeg];
+        if (sourceStack.length === 0) return false;
+
+        const diskSize = sourceStack[sourceStack.length - 1];
+        const el = diskElements.get(diskSize);
+        const metrics = getLayoutMetrics();
+
+        state.isAnimating = true;
+        state.selectedPeg = null;
+        clearPegDragHighlights();
+
+        sourceStack.pop();
+        const targetIndex = targetStack.length;
+        targetStack.push(diskSize);
+
+        if (!isUndo) {
+          startTimerIfNeeded();
+          state.moves += 1;
+          state.history.push({ from: fromPeg, to: toPeg, disk: diskSize });
+        } else {
+          state.moves = Math.max(0, state.moves - 1);
+        }
+        updateStatsUI();
+
+        const startPos = getDiskPosition(fromPeg, sourceStack.length, diskSize, metrics);
+        const endPos = getDiskPosition(toPeg, targetIndex, diskSize, metrics);
+
+        el.classList.remove('is-selected', 'is-dragging');
+        el.style.zIndex = '40';
+
+        if (skipLiftAndGlide) {
+          el.style.transition = 'left 0.16s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.16s cubic-bezier(0.22, 1, 0.36, 1)';
+          el.style.left = endPos.left + 'px';
+          el.style.bottom = endPos.bottom + 'px';
+          await sleep(165);
+          if (token !== state.animationToken) return false;
+          sound.playMusicBoxDrop(diskSize);
+          emitSparkleAtDisk(el);
+        } else {
+          // 階段一：上升至塔尖之上
+          if (!fromAlreadyLifted) {
+            el.style.transition = `bottom ${timing.lift}ms cubic-bezier(0.25, 0.85, 0.25, 1)`;
+            el.style.left = startPos.left + 'px';
+            el.style.bottom = metrics.liftBottom + 'px';
+            await sleep(timing.lift);
+            if (token !== state.animationToken) return false;
+          }
+
+          // 階段二：水平優雅滑移至目標柱上方
+          el.style.transition = `left ${timing.glide}ms cubic-bezier(0.42, 0, 0.22, 1)`;
+          el.style.left = endPos.left + 'px';
+          await sleep(timing.glide);
+          if (token !== state.animationToken) return false;
+
+          // 階段三：柔和落位
+          el.style.transition = `bottom ${timing.drop}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+          el.style.bottom = endPos.bottom + 'px';
+          await sleep(timing.drop);
+          if (token !== state.animationToken) return false;
+
+          if (isUndo) {
+            sound.playUndo();
+          } else {
+            sound.playMusicBoxDrop(diskSize);
+            emitSparkleAtDisk(el);
+          }
+        }
+
+        el.style.zIndex = '';
+        state.isAnimating = false;
+        layoutBoard(false);
+        updateStatsUI();
+
+        if (!isUndo && state.pegs[2].length === state.diskCount) {
+          handleVictory();
+        }
+        return true;
+      }
+
+      /* =========================================================
+       * 8. 點擊選取與滑鼠／觸控平滑拖放雙重操作
+       * ========================================================= */
+      function findPegOfTopDisk(diskSize) {
+        for (let p = 0; p < 3; p++) {
+          const stack = state.pegs[p];
+          if (stack.length > 0 && stack[stack.length - 1] === diskSize) {
+            return p;
+          }
+        }
+        return -1;
+      }
+
+      async function handlePegClick(pegIndex) {
+        if (state.isWon) return;
+        if (state.isAutoSolving) {
+          showToast('自動演示進行中，請先按停止演示', 'info');
+          return;
+        }
+        if (state.isAnimating) return;
+
+        // 尚未選取 -> 選取該塔柱頂端圓盤
+        if (state.selectedPeg === null) {
+          const stack = state.pegs[pegIndex];
+          if (stack.length === 0) return;
+          state.selectedPeg = pegIndex;
+          sound.playHarpLift(stack[stack.length - 1]);
+          layoutBoard(true);
+          return;
+        }
+
+        // 點擊同一塔柱 -> 取消選取並平穩放回
+        if (state.selectedPeg === pegIndex) {
+          const stack = state.pegs[pegIndex];
+          const topDisk = stack[stack.length - 1];
+          state.selectedPeg = null;
+          sound.playMusicBoxDrop(topDisk);
+          layoutBoard(true);
+          return;
+        }
+
+        // 點擊另一塔柱 -> 檢查規則並移動
+        const fromPeg = state.selectedPeg;
+        if (canMove(fromPeg, pegIndex)) {
+          await executeMove(fromPeg, pegIndex, { fromAlreadyLifted: true });
+        } else {
+          const topDisk = state.pegs[fromPeg][state.pegs[fromPeg].length - 1];
+          triggerInvalidFeedback(diskElements.get(topDisk), pegIndex);
+        }
+      }
+
+      function getPegIndexFromClientX(clientX) {
+        const rect = dom.stage.getBoundingClientRect();
+        const relX = clientX - rect.left;
+        if (relX < 0) return 0;
+        if (relX >= rect.width) return 2;
+        return Math.min(2, Math.max(0, Math.floor((relX / rect.width) * 3)));
+      }
+
+      function handleDiskPointerDown(e, diskSize) {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        if (state.isWon || state.isAnimating) return;
+        if (state.isAutoSolving) {
+          showToast('自動演示進行中，請先按停止演示', 'info');
+          return;
+        }
+
+        const pegIndex = findPegOfTopDisk(diskSize);
+        if (pegIndex === -1) {
+          for (let p = 0; p < 3; p++) {
+            if (state.pegs[p].includes(diskSize)) {
+              handlePegClick(p);
+              break;
+            }
+          }
+          return;
+        }
+
+        // 若已選取其他塔柱圓盤，點擊目前塔柱即代表欲放置至此處
+        if (state.selectedPeg !== null && state.selectedPeg !== pegIndex) {
+          e.stopPropagation();
+          handlePegClick(pegIndex);
+          return;
+        }
+
+        e.stopPropagation();
+        const el = diskElements.get(diskSize);
+        const elRect = el.getBoundingClientRect();
+
+        drag.active = true;
+        drag.started = false;
+        drag.pointerId = e.pointerId;
+        drag.sourcePeg = pegIndex;
+        drag.diskSize = diskSize;
+        drag.diskEl = el;
+        drag.startX = e.clientX;
+        drag.startY = e.clientY;
+        drag.offsetX = e.clientX - elRect.left;
+        drag.offsetY = elRect.bottom - e.clientY;
+        drag.hoveredPeg = pegIndex;
+
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+
+      function handleGlobalPointerMove(e) {
+        if (!drag.active || e.pointerId !== drag.pointerId) return;
+
+        const dx = e.clientX - drag.startX;
+        const dy = e.clientY - drag.startY;
+
+        if (!drag.started && Math.hypot(dx, dy) > 7) {
+          drag.started = true;
+          state.selectedPeg = null;
+          drag.diskEl.classList.remove('is-selected', 'is-shaking');
+          drag.diskEl.classList.add('is-dragging');
+          sound.playHarpLift(drag.diskSize);
+          updateValidTargetGlows(drag.sourcePeg);
+        }
+
+        if (!drag.started) return;
+
+        const stageRect = dom.stage.getBoundingClientRect();
+        const newLeft = e.clientX - stageRect.left - drag.offsetX;
+        const newBottom = stageRect.bottom - e.clientY - drag.offsetY;
+
+        drag.diskEl.style.left = newLeft + 'px';
+        drag.diskEl.style.bottom = newBottom + 'px';
+
+        const targetPeg = getPegIndexFromClientX(e.clientX);
+        drag.hoveredPeg = targetPeg;
+
+        dom.pegZones.forEach((zone, idx) => {
+          zone.classList.remove('drag-hover-valid', 'drag-hover-invalid');
+          const valid = idx !== drag.sourcePeg && canMove(drag.sourcePeg, idx);
+          zone.classList.toggle('valid-glow', valid);
+        });
+
+        if (targetPeg !== drag.sourcePeg) {
+          const isValid = canMove(drag.sourcePeg, targetPeg);
+          dom.pegZones[targetPeg].classList.add(isValid ? 'drag-hover-valid' : 'drag-hover-invalid');
+        }
+      }
+
+      async function handleGlobalPointerUp(e) {
+        if (!drag.active || e.pointerId !== drag.pointerId) return;
+
+        const wasDragging = drag.started;
+        const sourcePeg = drag.sourcePeg;
+        const targetPeg = drag.hoveredPeg;
+        const diskEl = drag.diskEl;
+        const diskSize = drag.diskSize;
+
+        try {
+          diskEl.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+
+        drag.active = false;
+        drag.started = false;
+        drag.pointerId = null;
+        clearPegDragHighlights();
+
+        if (!wasDragging) {
+          handlePegClick(sourcePeg);
+          return;
+        }
+
+        diskEl.classList.remove('is-dragging');
+
+        if (targetPeg === sourcePeg || targetPeg === null) {
+          layoutBoard(true);
+          sound.playMusicBoxDrop(diskSize);
+          return;
+        }
+
+        if (canMove(sourcePeg, targetPeg)) {
+          await executeMove(sourcePeg, targetPeg, { skipLiftAndGlide: true });
+        } else {
+          layoutBoard(true);
+          triggerInvalidFeedback(diskEl, targetPeg);
+        }
+      }
+
+      /* =========================================================
+       * 9. 支援任意合法盤面的遞迴最佳解自動演示
+       * ========================================================= */
+      function computeOptimalSolutionFromCurrentState() {
+        const positions = new Array(state.diskCount + 1);
+        for (let p = 0; p < 3; p++) {
+          for (const d of state.pegs[p]) {
+            positions[d] = p;
+          }
+        }
+
+        const steps = [];
+        function solveRecursive(k, targetPeg) {
+          if (k === 0) return;
+          const currentPeg = positions[k];
+          if (currentPeg === targetPeg) {
+            solveRecursive(k - 1, targetPeg);
+          } else {
+            const auxPeg = 3 - currentPeg - targetPeg;
+            solveRecursive(k - 1, auxPeg);
+            steps.push({ from: currentPeg, to: targetPeg });
+            positions[k] = targetPeg;
+            solveRecursive(k - 1, targetPeg);
+          }
+        }
+
+        solveRecursive(state.diskCount, 2);
+        return steps;
+      }
+
+      async function toggleAutoSolve() {
+        if (state.isWon) return;
+
+        if (state.isAutoSolving) {
+          stopAutoSolve();
+          showToast('已停止自動演示，可繼續手動移動', 'info');
+          return;
+        }
+
+        if (state.isAnimating) return;
+
+        state.selectedPeg = null;
+        layoutBoard(false);
+
+        const steps = computeOptimalSolutionFromCurrentState();
+        if (steps.length === 0) return;
+
+        state.isAutoSolving = true;
+        state.usedAutoSolve = true;
+        const myToken = state.animationToken;
+        renderAutoButton();
+        updateStatsUI();
+
+        for (let i = 0; i < steps.length; i++) {
+          if (!state.isAutoSolving || myToken !== state.animationToken || state.isWon) {
+            break;
+          }
+          const timing = SPEED_CONFIG[state.speed] || SPEED_CONFIG.medium;
+          const ok = await executeMove(steps[i].from, steps[i].to, { timing });
+          if (!ok || !state.isAutoSolving || myToken !== state.animationToken || state.isWon) {
+            break;
+          }
+          const pauseMs = (SPEED_CONFIG[state.speed] || SPEED_CONFIG.medium).pause;
+          await sleep(pauseMs);
+        }
+
+        if (myToken === state.animationToken) {
+          state.isAutoSolving = false;
+          renderAutoButton();
+          layoutBoard(false);
+          updateStatsUI();
+        }
+      }
+
+      function stopAutoSolve() {
+        if (!state.isAutoSolving) return;
+        state.isAutoSolving = false;
+        state.animationToken += 1;
+        state.isAnimating = false;
+        renderAutoButton();
+        layoutBoard(false);
+        updateStatsUI();
+      }
+
+      /* =========================================================
+       * 10. 連續撤銷（上一步）與通關慶祝視窗
+       * ========================================================= */
+      async function handleUndo() {
+        if (state.history.length === 0 || state.isAutoSolving || state.isAnimating || state.isWon) {
+          return;
+        }
+        state.selectedPeg = null;
+        const lastMove = state.history.pop();
+        await executeMove(lastMove.to, lastMove.from, { isUndo: true });
+      }
+
+      function handleVictory() {
+        state.isWon = true;
+        state.isAutoSolving = false;
+        stopTimer();
+        renderAutoButton();
+        updateStatsUI();
+
+        const minMoves = calcMinMoves(state.diskCount);
+        const isPerfect = !state.usedAutoSolve && state.moves === minMoves;
+
+        dom.summaryMoves.textContent = String(state.moves);
+        dom.summaryMinMoves.textContent = String(minMoves);
+        dom.summaryTime.textContent = formatTime(state.elapsedSeconds);
+
+        if (state.usedAutoSolve) {
+          dom.victoryBadge.textContent = '✦ 演示完成 ✦';
+          dom.victoryTitle.textContent = '自動演示完成！';
+          dom.victorySubtitle.textContent = '雲端城堡的秘境路徑已完整展示，不妨親手挑戰一次！';
+        } else if (isPerfect) {
+          dom.victoryBadge.textContent = '✦ 完美解謎 ✦';
+          dom.victoryTitle.textContent = '完美通關！';
+          dom.victorySubtitle.textContent = '完美解謎！以最少步數通過試煉';
+        } else {
+          dom.victoryBadge.textContent = '✦ 試煉通過 ✦';
+          dom.victoryTitle.textContent = '恭喜過關！';
+          dom.victorySubtitle.textContent = '成功抵達雲端城堡！下次不妨挑戰以最少步數通關。';
+        }
+
+        if (state.diskCount < MAX_DISKS) {
+          dom.btnNextLevel.classList.remove('hidden');
+          dom.btnNextLevel.textContent = `挑戰下一層（${state.diskCount + 1} 層）`;
+        } else {
+          dom.btnNextLevel.classList.add('hidden');
+        }
+
+        sound.playVictoryHarp();
+        particles.launchVictoryShower();
+        openModal(dom.victoryModal);
+      }
+
+      /* =========================================================
+       * 11. 彈窗與遊戲重置控制
+       * ========================================================= */
+      function openModal(modalEl) {
+        modalEl.classList.remove('modal-closed');
+      }
+
+      function closeModal(modalEl) {
+        modalEl.classList.add('modal-closed');
+      }
+
+      function initGame(newDiskCount = state.diskCount) {
+        state.animationToken += 1;
+        stopTimer();
+        particles.stopVictoryShower();
+        closeModal(dom.victoryModal);
+        clearPegDragHighlights();
+
+        state.diskCount = Math.min(MAX_DISKS, Math.max(MIN_DISKS, newDiskCount));
+        state.pegs = [[], [], []];
+        for (let size = state.diskCount; size >= 1; size--) {
+          state.pegs[0].push(size);
+        }
+
+        state.selectedPeg = null;
+        state.moves = 0;
+        state.history = [];
+        state.elapsedSeconds = 0;
+        state.isAnimating = false;
+        state.isAutoSolving = false;
+        state.usedAutoSolve = false;
+        state.isWon = false;
+
+        drag.active = false;
+        drag.started = false;
+
+        renderDiskSelector();
+        renderAutoButton();
+        buildDiskElements();
+        layoutBoard(false);
+        updateStatsUI();
+      }
+
+      /* =========================================================
+       * 12. 事件監聽與啟動
+       * ========================================================= */
+      function bindEvents() {
+        dom.pegZones.forEach((zone) => {
+          const pegIdx = Number(zone.dataset.peg);
+          zone.addEventListener('click', () => handlePegClick(pegIdx));
+        });
+
+        window.addEventListener('pointermove', handleGlobalPointerMove);
+        window.addEventListener('pointerup', handleGlobalPointerUp);
+        window.addEventListener('pointercancel', handleGlobalPointerUp);
+        window.addEventListener('resize', () => layoutBoard(false));
+
+        dom.btnUndo.addEventListener('click', handleUndo);
+        dom.btnRestart.addEventListener('click', () => initGame(state.diskCount));
+        dom.btnAuto.addEventListener('click', toggleAutoSolve);
+
+        dom.speedBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.speed = btn.dataset.speed;
+            dom.speedBtns.forEach((b) => {
+              const active = b.dataset.speed === state.speed;
+              b.className = active
+                ? 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors bg-[#fffdf6] text-[#217087] shadow-sm border border-[#d8c796]/60'
+                : 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors text-[#4d6f78] hover:text-[#1f404a]';
+            });
+          });
+        });
+
+        dom.btnSound.addEventListener('click', () => {
+          sound.enabled = !sound.enabled;
+          renderSoundButton();
+          if (sound.enabled) {
+            sound.playHarpLift(2);
+          }
+        });
+
+        dom.btnRules.addEventListener('click', () => openModal(dom.rulesModal));
+        dom.btnCloseRules.addEventListener('click', () => closeModal(dom.rulesModal));
+        dom.btnRulesConfirm.addEventListener('click', () => closeModal(dom.rulesModal));
+        dom.rulesModal.addEventListener('click', (e) => {
+          if (e.target === dom.rulesModal) closeModal(dom.rulesModal);
+        });
+
+        dom.btnPlayAgain.addEventListener('click', () => initGame(state.diskCount));
+        dom.btnNextLevel.addEventListener('click', () => {
+          if (state.diskCount < MAX_DISKS) {
+            initGame(state.diskCount + 1);
+          }
+        });
+      }
+
+      window.addEventListener('load', () => {
+        renderSoundButton();
+        bindEvents();
+        particles.startLoop();
+        initGame(4);
+      });
+    })();
+  </script>
+</body>
+</html>
